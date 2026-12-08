@@ -88,7 +88,7 @@ const description = `${profile.name}'s research, project by project, newest firs
           </dl>
           <div class="art-grid">
             <figure class="art">
-              <Frame plate class="art__frame art__frame--viewer">
+              <Frame plate class="art__frame art__frame--viewer plate--grid">
                 <VesselViewer client:visible manifestUrl={urls.pinoManifest} mode="chapter" />
               </Frame>
               <figcaption class="art__caption">
@@ -322,6 +322,12 @@ const description = `${profile.name}'s research, project by project, newest firs
   }
   .r-jump__sep {
     color: var(--ink-3);
+  }
+  /* Draft round 3: the jump row is a phone aid only. */
+  @media not (max-width: 640px) {
+    .r-jump {
+      display: none;
+    }
   }
   @media (max-width: 640px) {
     .r-jump {

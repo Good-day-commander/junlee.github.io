@@ -194,7 +194,10 @@ const jump = [
 ].filter((j) => filled[j.id]);
 
 const description = `Curriculum vitae of ${profile.name}: education, appointments, publications, talks, patents, funded projects, awards, teaching and skills.`;
-import emblem from '@/assets/brand/yonsei-emblem.png';
+import yonseiEmblem from '@/assets/brand/yonsei-emblem.svg';
+import pnuEmblem from '@/assets/brand/pnu-emblem.svg';
+/* Draft: the emblem shown beside a row, by institution. */
+const emblemOf = (org: string) => (/Yonsei/.test(org) ? yonseiEmblem.src : /Pusan National/.test(org) ? pnuEmblem.src : null);
 ---
 
 <Base
@@ -269,7 +272,7 @@ import emblem from '@/assets/brand/yonsei-emblem.png';
               <span class="row__lead t-mono">{period(e.start, e.end)}</span>
               <div class="row__main">
                 <p class="row__title">
-                  {/Yonsei/.test(e.institution) && <Image src={emblem} alt="" width={24} height={24} densities={[1, 2]} class="row__emblem" />}
+                  {emblemOf(e.institution) && <img src={emblemOf(e.institution)} alt="" width="24" height="24" class="row__emblem" />}
                   {e.degree}
                   <span class="row__inline">
                     {e.institution}, {e.location}
@@ -291,7 +294,7 @@ import emblem from '@/assets/brand/yonsei-emblem.png';
               <span class="row__lead t-mono">{period(x.start, x.end)}</span>
               <div class="row__main">
                 <p class="row__title">
-                  {/Yonsei/.test(x.org) && <Image src={emblem} alt="" width={24} height={24} densities={[1, 2]} class="row__emblem" />}
+                  {emblemOf(x.org) && <img src={emblemOf(x.org)} alt="" width="24" height="24" class="row__emblem" />}
                   {x.role}
                   <span class="row__inline">
                     {x.org}, {x.location}
@@ -766,7 +769,7 @@ import emblem from '@/assets/brand/yonsei-emblem.png';
     gap: 0 var(--space-3);
     padding-block: 0.3rem;
   }
-  .row :global(.row__emblem) {
+  .row__emblem {
     display: inline-block;
     width: 1.5rem;
     height: 1.5rem;

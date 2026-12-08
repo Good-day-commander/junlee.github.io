@@ -202,19 +202,39 @@ html[data-width='record'] {
   color: var(--ink);
 }
 
-/* Draft: on the light scheme a plate is a white sheet with a hairline, not film; film stays under the dark scheme. */
+/*
+  Draft: on the light scheme a plate is a cool drafting sheet on the warm page, not film: a pale blue-grey
+  ground, a navy hairline frame and navy ink. A viewer plate (.plate--grid) also carries a measured grid,
+  fine lines every 1.5rem and a stronger line every 7.5rem. Film stays under the dark scheme.
+*/
 @media not (prefers-color-scheme: dark) {
   .plate {
     color-scheme: light;
-    --bg: oklch(0.995 0.002 85);
-    --bg-1: var(--box-2);
-    --bg-2: var(--box-3);
-    --line: var(--box-line);
-    --line-soft: oklch(0.86 0.012 250 / 0.6);
-    --ink: var(--box-ink);
-    --ink-2: var(--box-ink-2);
-    --ink-3: var(--box-ink-3);
-    --scroll-track: var(--box);
-    --scroll-thumb: var(--box-line);
+    --sheet: oklch(0.955 0.016 248);
+    --sheet-line: oklch(0.42 0.06 255);
+    --bg: var(--sheet);
+    --bg-1: oklch(0.925 0.02 248);
+    --bg-2: oklch(0.89 0.024 248);
+    --line: oklch(0.72 0.04 252);
+    --line-soft: oklch(0.72 0.04 252 / 0.45);
+    --ink: oklch(0.22 0.05 258);
+    --ink-2: oklch(0.38 0.05 256);
+    --ink-3: oklch(0.5 0.045 255);
+    --scroll-track: var(--sheet);
+    --scroll-thumb: oklch(0.72 0.04 252);
+    border-color: var(--sheet-line);
+  }
+  .plate.plate--grid {
+    background-image:
+      linear-gradient(to right, oklch(0.6 0.05 252 / 0.22) 1px, transparent 1px),
+      linear-gradient(to bottom, oklch(0.6 0.05 252 / 0.22) 1px, transparent 1px),
+      linear-gradient(to right, oklch(0.6 0.05 252 / 0.1) 1px, transparent 1px),
+      linear-gradient(to bottom, oklch(0.6 0.05 252 / 0.1) 1px, transparent 1px);
+    background-size:
+      7.5rem 7.5rem,
+      7.5rem 7.5rem,
+      1.5rem 1.5rem,
+      1.5rem 1.5rem;
+    background-position: -1px -1px;
   }
 }
