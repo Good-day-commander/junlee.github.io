@@ -179,6 +179,25 @@ const restId = `${entry.id}-outputs`;
       display: none;
     }
   }
+  /* Draft: on wide screens the title holds the left of the column and the sentence with its outputs the right, so a line of prose stays near 70 characters. */
+  @media (min-width: 900px) {
+    .project:not(.project--compact) {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: var(--space-5);
+      align-items: start;
+    }
+    .project:not(.project--compact) > .project__head {
+      grid-row: 1 / span 2;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .project:not(.project--compact) > .project__summary,
+    .project:not(.project--compact) > .project__outputs {
+      grid-column: 2;
+    }
+    .project:not(.project--compact) > .project__demo {
+      grid-column: 1 / -1;
+    }
+  }
   .project__demo {
     display: grid;
     gap: var(--space-3);

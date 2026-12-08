@@ -194,6 +194,7 @@ const jump = [
 ].filter((j) => filled[j.id]);
 
 const description = `Curriculum vitae of ${profile.name}: education, appointments, publications, talks, patents, funded projects, awards, teaching and skills.`;
+import emblem from '@/assets/brand/yonsei-emblem.png';
 ---
 
 <Base
@@ -268,6 +269,7 @@ const description = `Curriculum vitae of ${profile.name}: education, appointment
               <span class="row__lead t-mono">{period(e.start, e.end)}</span>
               <div class="row__main">
                 <p class="row__title">
+                  {/Yonsei/.test(e.institution) && <Image src={emblem} alt="" width={24} height={24} densities={[1, 2]} class="row__emblem" />}
                   {e.degree}
                   <span class="row__inline">
                     {e.institution}, {e.location}
@@ -289,6 +291,7 @@ const description = `Curriculum vitae of ${profile.name}: education, appointment
               <span class="row__lead t-mono">{period(x.start, x.end)}</span>
               <div class="row__main">
                 <p class="row__title">
+                  {/Yonsei/.test(x.org) && <Image src={emblem} alt="" width={24} height={24} densities={[1, 2]} class="row__emblem" />}
                   {x.role}
                   <span class="row__inline">
                     {x.org}, {x.location}
@@ -762,6 +765,13 @@ const description = `Curriculum vitae of ${profile.name}: education, appointment
     grid-template-columns: 10.5rem minmax(0, 1fr);
     gap: 0 var(--space-3);
     padding-block: 0.3rem;
+  }
+  .row :global(.row__emblem) {
+    display: inline-block;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-right: 0.5rem;
+    vertical-align: -0.35rem;
   }
   .row__lead {
     color: var(--ink-2);

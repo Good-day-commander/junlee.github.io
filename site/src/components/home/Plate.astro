@@ -113,6 +113,13 @@ import { plateSentence } from '@/lib/schema';
     white-space: nowrap;
   }
 
+  /* Draft: on the wider column the home plate is a 5:2 strip, so the plate and its sentence stay in the first screen. */
+  @media (min-width: 900px) {
+    .home-plate > :global(.home-plate__frame) {
+      aspect-ratio: 5 / 2;
+      max-height: none;
+    }
+  }
   /* Phones: the frame goes portrait under the identity block. */
   @media (max-width: 899px) {
     .home-plate > :global(.home-plate__frame) {

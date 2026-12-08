@@ -18,6 +18,7 @@
 import { Image } from 'astro:assets';
 import { profile } from '@/data/content';
 import portrait from '@/assets/photos/profile-main.jpg';
+import emblem from '@/assets/brand/yonsei-emblem.png';
 
 const links = [
   /* The address as readable text (owner, 2026-10-18): people copy it into their own mail client. */
@@ -51,6 +52,7 @@ const links = [
         The full line is one text run, so wide screens render it exactly as before; phones show the
         short line instead (role and university, no lab), the PubEntry full/short pattern.
       */}
+      <Image src={emblem} alt="" width={36} height={36} densities={[1, 2]} class="identity__emblem" />
       <span class="identity__role-full"><span class="identity__item">{profile.role} ·</span> <span class="identity__item">{profile.lab}, {profile.university} ·</span> <span class="identity__item">{profile.concurrent.org}</span></span>
       <span class="identity__role-short">{profile.role} · {profile.university}</span>
       <span class="identity__fields">{profile.fields.map((f, i) => <><span class="identity__item">{f}{i < profile.fields.length - 1 && " ·"}</span>{" "}</>)}</span>
@@ -72,14 +74,14 @@ const links = [
 <style>
   .identity {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 6rem;
+    grid-template-columns: minmax(0, 1fr) 8rem;
     gap: var(--space-2) var(--space-4);
     align-items: start;
-    padding-block: var(--space-4) var(--space-3);
+    padding-block: var(--space-5) var(--space-4);
   }
   .identity :global(.identity__portrait) {
-    width: 6rem;
-    height: 6rem;
+    width: 8rem;
+    height: 8rem;
     object-fit: cover;
     object-position: 50% 28%;
     border: 1px solid var(--line);
@@ -125,13 +127,14 @@ const links = [
   .identity__tagline {
     font-family: var(--font-display);
     font-variation-settings: 'wdth' 92;
-    font-weight: 600;
-    font-size: clamp(1.75rem, 1.05rem + 2vw, 2.5rem);
-    line-height: 1.08;
-    letter-spacing: -0.025em;
+    font-weight: 500;
+    font-size: clamp(1.75rem, 1.1rem + 1.9vw, 2.75rem);
+    line-height: 1.16;
+    letter-spacing: -0.02em;
     color: var(--ink);
     text-wrap: balance;
-    padding-bottom: 0.25rem;
+    max-width: 30ch;
+    padding-block: 0.5rem 0.9rem;
   }
   .identity__role {
     display: grid;
@@ -141,6 +144,25 @@ const links = [
     font-size: var(--size-ui);
     line-height: 1.4;
     color: var(--ink);
+  }
+  /* Draft: the university emblem leads the role line. */
+  .identity__role {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.75rem;
+    align-items: center;
+  }
+  .identity__role :global(.identity__emblem) {
+    grid-row: 1 / span 2;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .identity__role-full,
+  .identity__role-short {
+    align-self: end;
+  }
+  .identity__fields {
+    grid-column: 2;
+    align-self: start;
   }
   .identity__fields {
     color: var(--ink-2);
