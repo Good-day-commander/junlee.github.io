@@ -35,6 +35,9 @@ const max = Math.ceil(Math.max(...results.cases.flatMap((c) => [c.afterFfr, c.cl
 const ticks = Array.from({ length: Math.round((max - min) * 10) + 1 }, (_, i) => min + i / 10);
 const x = (value: number) => 88 + (value - min) / (max - min) * 366;
 const y = (index: number) => 58 + index * 46;
+const chartH = y(results.cases.length - 1) + 68;
+/* The renders' discrete Pd/Pa scale, as the source deck's colour bar prints it. */
+const scale = [['1.00', '#12206e'], ['0.90', '#1e90f0'], ['0.80', '#f5e800'], ['0.70', '#f58200'], ['0.60', '#d20a0a']] as const;
 const legend = ['4DCT', 'A⁺4DCT', 'Invasive FFR'];
 const phases = `${formatInt(results.phaseCount)}-phase mean Pd/Pa`;
 ---
@@ -66,14 +69,14 @@ const phases = `${formatInt(results.phaseCount)}-phase mean Pd/Pa`;
       </div>
       <div class="study__comparison">
         <div class="study__chart">
-          <svg viewBox="0 0 480 310" role="img" aria-labelledby="a4dct-chart-title a4dct-chart-desc">
+          <svg viewBox={`0 0 480 ${chartH}`} role="img" aria-labelledby="a4dct-chart-title a4dct-chart-desc">
             <title id="a4dct-chart-title">Angio enhancement and the invasive reference</title>
             <desc id="a4dct-chart-desc">{results.cases.map((c) => `Calcium score ${calciumScore(c.calcium)}: 4DCT ${formatDecimal(c.beforeFfr)}, A⁺4DCT ${formatDecimal(c.afterFfr)}, invasive FFR ${formatDecimal(c.clinicalFfr)}.`).join(' ')}</desc>
             <text x="2" y="19" class="axis-label">Calcium score</text>
             {ticks.map((tick) => (
               <g>
-                <line x1={x(tick)} x2={x(tick)} y1="35" y2="266" class="grid" />
-                <text x={x(tick)} y="288" text-anchor="middle" class="tick">{formatDecimal(tick, 1)}</text>
+                <line x1={x(tick)} x2={x(tick)} y1="35" y2={chartH - 44} class="grid" />
+                <text x={x(tick)} y={chartH - 22} text-anchor="middle" class="tick">{formatDecimal(tick, 1)}</text>
               </g>
             ))}
             {results.cases.map((c, index) => (
@@ -95,6 +98,7 @@ const phases = `${formatInt(results.phaseCount)}-phase mean Pd/Pa`;
               <div class="study__stage">
                 <video controls playsinline muted loop preload="none"
                   poster={c.poster} aria-label={`Coronary pressure-ratio cycle, calcium score ${calciumScore(c.calcium)}`}>
+                  <source src={c.videoLight} type="video/mp4" media="(prefers-color-scheme: light)" />
                   <source src={c.video} type="video/mp4" />
                   <a href={c.video}>View the coronary pressure-ratio cycle</a>
                 </video>
@@ -106,6 +110,7 @@ const phases = `${formatInt(results.phaseCount)}-phase mean Pd/Pa`;
                   <span class="study__icon" data-icon="pause" aria-hidden="true" hidden set:html={pauseIcon} />
                 </button>
                 <p class="study__video-note">Instantaneous Pd(t)/Pa(t)</p>
+                <span class="study__scale" aria-hidden="true">{scale.map(([v, c]) => <span><i style={`background:${c}`} />{v}</span>)}</span>
               </div>
               <table class="study__values">
                 <caption class="sr-only">Comparison for calcium score {calciumScore(c.calcium)}</caption>
@@ -232,8 +237,8 @@ const phases = `${formatInt(results.phaseCount)}-phase mean Pd/Pa`;
   .clinical { fill: var(--bg); stroke: var(--ink); stroke-width: 2; }
   .study__axis, .study__video-note { font-family: var(--font-ui); font-size: var(--size-mono); line-height: 1.5; color: var(--ink-2); }
   .study__axis { margin-top: var(--space-1); }
-  .study__stage { position: relative; min-height: 16rem; }
-  video { display: block; width: 100%; height: 16rem; object-fit: contain; background: var(--bg); }
+  .study__stage { position: relative; min-height: 22rem; }
+  video { display: block; width: 100%; height: 22rem; object-fit: contain; background: var(--bg); }
   .study__bar { display: flex; align-items: center; gap: var(--space-1); margin-block: var(--space-1); }
   .study__play {
     display: inline-grid;
@@ -254,6 +259,14 @@ const phases = `${formatInt(results.phaseCount)}-phase mean Pd/Pa`;
   .study__icon { display: block; width: 1rem; height: 1rem; }
   .study__icon :global(svg) { display: block; width: 100%; height: 100%; fill: currentColor; }
   video:not([controls]) { cursor: pointer; }
+  /* Draft: on the light sheet the cycle sits on a white figure panel, the same before and during play. */
+  @media not (prefers-color-scheme: dark) {
+    .study__stage { background: #fff; border: 1px solid var(--line-soft); }
+    video { background: #fff; }
+  }
+  .study__scale { display: inline-flex; flex-wrap: wrap; gap: 0 0.5rem; margin-left: auto; font-family: var(--font-mono); font-size: var(--size-mono); color: var(--ink-2); }
+  .study__scale span { display: inline-flex; align-items: center; gap: 0.25rem; }
+  .study__scale i { display: block; width: 0.7rem; height: 0.7rem; }
   .study__values { width: 100%; border-collapse: collapse; border-top: 1px solid var(--line); }
   .study__values th { font-family: var(--font-ui); font-weight: 400; font-size: var(--size-mono); color: var(--ink-2); }
   .study__values td { font-family: var(--font-mono); font-size: var(--size-ui); color: var(--ink); }

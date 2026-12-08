@@ -188,6 +188,8 @@ export type CoronaryCase = {
   readonly afterFfr: number;
   readonly poster: string;
   readonly video: string;
+  /** The same cycle on a white ground, for the light scheme's sheet plate. */
+  readonly videoLight: string;
 };
 
 /** A results plate: the phase count behind each mean, the status sentence (printed as written) and the cases in calcium-score order. */
@@ -890,28 +892,32 @@ export const projects: Project[] = [
 ];
 
 /*
-  A⁺4DCT results, from the native charts on slide 19 of the source deck
-  (website_assets/a4dct/provenance.json, private, names the deck and maps each render to
-  its slide); nothing is digitized from screenshots. chart7 is the enhanced
-  mean minus the clinical (invasive) FFR, chart6 the enhanced mean minus the
-  unenhanced mean, so a case is angioCase(calcium score, invasive FFR,
-  chart7, chart6). The clinical references are on slides 14–18.
+  A⁺4DCT results, from the summary table of the source deck (the 2026-12-05
+  conference deck; website_assets/a4dct/provenance.json, private, names the
+  deck and maps each render to its slide): the reported 10-phase mean Pd/Pa
+  without and with angio enhancement and the invasive FFR, read from the
+  table's own cells, two decimals as reported. Nothing is digitized from
+  screenshots. A case is phaseCase(calcium score, invasive FFR, 4DCT,
+  A⁺4DCT).
 */
-function angioCase(calcium: number, clinicalFfr: number, error: number, change: number): CoronaryCase {
-  const afterFfr = clinicalFfr + error;
+function phaseCase(calcium: number, clinicalFfr: number, beforeFfr: number, afterFfr: number): CoronaryCase {
   const stem = '/media/a4dct/calcium-' + String(calcium).replace('.', '-');
-  return { calcium, clinicalFfr, beforeFfr: afterFfr - change, afterFfr, poster: stem + '.webp', video: stem + '.mp4' };
+  return { calcium, clinicalFfr, beforeFfr, afterFfr, poster: stem + '.webp', video: stem + '.mp4', videoLight: stem + '-light.mp4' };
 }
 
 export const a4dctResults: CoronaryResults = {
   phaseCount: 10,
   status: "Unpublished exploratory results; independent validation pending.",
   cases: [
-    angioCase(99.5, 0.87, -0.02401110821980268, 0.023321301322387633),
-    angioCase(253, 0.7, -0.011, 0.008),
-    angioCase(324, 0.95, -0.005847332323320353, 0.020436370186910247),
-    angioCase(831.3, 0.8, 0.057, 0.038),
-    angioCase(1278, 0.91, -0.086, 0.339),
+    phaseCase(99.5, 0.87, 0.86, 0.89),
+    phaseCase(253, 0.70, 0.77, 0.78),
+    phaseCase(324, 0.95, 0.93, 0.95),
+    phaseCase(612.7, 0.80, 0.42, 0.80),
+    phaseCase(831.3, 0.80, 0.87, 0.91),
+    phaseCase(855, 0.86, 0.80, 0.86),
+    phaseCase(926, 0.82, 0.58, 0.81),
+    phaseCase(1278, 0.91, 0.51, 0.81),
+    phaseCase(1787, 0.86, 0.64, 0.89),
   ],
 };
 
