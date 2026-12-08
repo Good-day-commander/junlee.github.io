@@ -987,6 +987,14 @@ export const researchProjects: ResearchProject[] = [
     end: "2025",
     summary:
       "I estimate non-Newtonian blood viscosity from wearable PPG and biometrics with a physics-informed model.",
+    figure: {
+      src: "/media/papers/extracted/viscosity-talk-000.webp",
+      full: "/media/papers/extracted/viscosity-talk-000-full.webp",
+      width: 1600,
+      height: 702,
+      alt: "Wearable PPG recordings of three participants beside the viscosity curves estimated from them, with viscometer measurements marked across shear rates.",
+      caption: "Each row is one participant: a wearable PPG recording and the viscosity curve the model estimates from it, with the viscometer's measurements as dots.",
+    },
     pubs: ["J2"],
     patents: ["P6", "P7", "P11", "P12"],
     talks: ["D1", "I4", "D3", "D5"],
