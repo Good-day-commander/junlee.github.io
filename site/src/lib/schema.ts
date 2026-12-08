@@ -429,7 +429,7 @@ export const capabilities: { id: string; name: string; href: string; row: string
     id: 'biosignals',
     name: 'Wearable biosignals',
     href: '/research/#viscosity',
-    row: `I estimate blood properties and patient state from smartwatch pulse signals.`,
+    row: `I estimate blood properties and patient state from wearable pulse signals.`,
   },
   {
     id: 'devices',

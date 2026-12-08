@@ -369,7 +369,7 @@ export const experience: Experience[] = [
       "Coronary CT-FFR: built image-based, patient-specific CFD pipelines (incl. lattice Boltzmann method) and a gray-zone FFR prediction algorithm combining hemodynamic features, synthetic vessel models and biometric data [J4].",
       "Physics-informed neural operators: developed a PINO surrogate (PointNet++ branch, Fourier-feature trunk, Navier–Stokes residual regularization) that predicts 3D coronary pressure and velocity fields on unseen geometries in seconds [C1].",
       "Dynamic 4D CT-FFR: CFD and FFR analysis on diffusion-synthesized full-cycle 4D coronary CT (from two acquired phases), turning the synthesized sequence into time-resolved FFR [J1, C2].",
-      "Wearable hemodynamics: designed a physics-constrained CNN-LSTM with a Carreau–Yasuda prior to estimate patient-specific non-Newtonian blood viscosity from smartwatch PPG [J2].",
+      "Wearable hemodynamics: designed a physics-constrained CNN-LSTM with a Carreau–Yasuda prior to estimate patient-specific non-Newtonian blood viscosity from wearable PPG [J2].",
       "Cardiac device hemodynamics: CFD-based optimization of a tricuspid regurgitation membrane device [J3].",
     ],
   },
@@ -982,11 +982,11 @@ export const researchProjects: ResearchProject[] = [
   },
   {
     id: "viscosity",
-    title: "Blood viscosity from smartwatch PPG",
+    title: "Blood viscosity from wearable PPG",
     start: "2023",
     end: "2025",
     summary:
-      "I estimate non-Newtonian blood viscosity from smartwatch PPG and biometrics with a physics-informed model.",
+      "I estimate non-Newtonian blood viscosity from wearable PPG and biometrics with a physics-informed model.",
     pubs: ["J2"],
     patents: ["P6", "P7", "P11", "P12"],
     talks: ["D1", "I4", "D3", "D5"],
@@ -1152,7 +1152,7 @@ export const skills: Skills = {
   data: [
     "coronary CT angiography (incl. 4D CT)",
     "invasive FFR",
-    "smartwatch PPG signals",
+    "wearable PPG signals",
     "multi-institutional clinical collaborations",
   ],
   languages: ["Korean (native)", "English (professional working proficiency)"],
