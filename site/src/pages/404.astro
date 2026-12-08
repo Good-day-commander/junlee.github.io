@@ -1,15 +1,12 @@
 ---
 /*
-  /404: one film plate (a cine frame with no signal), one line, the ways
-  back in (the three pages); the nav and the footer still lead to Email
-  and the CV. GitHub Pages serves this file for every unknown address, so
-  nothing here depends on the request; it is noindex and has no canonical.
+  /404: one line and the ways back in (the three pages), on the column's
+  left edge like every other page; the nav and the footer still lead to
+  Email and the CV. No frame, no corner readouts (owner rules). GitHub
+  Pages serves this file for every unknown address, so nothing here depends
+  on the request; it is noindex and has no canonical.
 */
 import Base from '@/layouts/Base.astro';
-import Frame from '@/components/Frame.astro';
-import { profile } from '@/data/content';
-
-const host = profile.links.site.replace(/^https?:\/\//, '');
 const ways = [
   { href: '/', label: 'Home' },
   { href: '/research/', label: 'Research' },
@@ -19,43 +16,24 @@ const ways = [
 
 <Base title="Page not found" description="This address has no page on hyeongjunlee.me." noindex>
   <section class="lost wrap">
-    <Frame as="div" tl="404" tr="No page" bl={host} br="No signal" padded plate class="lost__frame">
-      <div class="lost__body">
-        <h1 class="lost__line">No page at this address.</h1>
-        <ul class="lost__ways">
-          {
-            ways.map((w) => (
-              <li>
-                <a href={w.href}>{w.label}</a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-    </Frame>
+    <h1 class="lost__line">No page at this address.</h1>
+    <ul class="lost__ways">
+      {
+        ways.map((w) => (
+          <li>
+            <a href={w.href}>{w.label}</a>
+          </li>
+        ))
+      }
+    </ul>
   </section>
 </Base>
 
 <style>
   .lost {
-    padding-block: var(--space-6) 0;
+    padding-block: var(--space-6);
     display: grid;
-    place-items: center;
-  }
-  .lost :global(.lost__frame) {
-    width: min(100%, 48rem);
-    aspect-ratio: 16 / 9;
-    display: grid;
-  }
-  .lost :global(.lost__frame .frame__body) {
-    display: grid;
-    place-items: center;
-    text-align: center;
-  }
-  .lost__body {
-    display: grid;
-    gap: var(--space-3);
-    justify-items: center;
+    gap: var(--space-2);
   }
   .lost__line {
     font-family: var(--font-display);
@@ -64,12 +42,10 @@ const ways = [
     font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
     line-height: 1.05;
     letter-spacing: -0.02em;
-    max-width: 16ch;
   }
   .lost__ways {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     gap: 0 var(--space-3);
   }
   .lost__ways a {
@@ -84,10 +60,5 @@ const ways = [
   .lost__ways a:hover {
     color: var(--ink);
     text-decoration-color: var(--signal);
-  }
-  @media (max-width: 480px) {
-    .lost :global(.lost__frame) {
-      aspect-ratio: 3 / 4;
-    }
   }
 </style>

@@ -24,6 +24,8 @@ import type { CoronaryResults } from '@/data/content';
 import { formatDecimal, formatInt, numberWord } from '@/lib/format';
 import { calciumScore } from '@/lib/schema';
 import caretDown from '@phosphor-icons/core/assets/regular/caret-down.svg?raw';
+import playIcon from '@phosphor-icons/core/assets/fill/play-fill.svg?raw';
+import pauseIcon from '@phosphor-icons/core/assets/fill/pause-fill.svg?raw';
 
 interface Props { results: CoronaryResults }
 const { results } = Astro.props;
@@ -98,7 +100,13 @@ const phases = `${formatInt(results.phaseCount)}-phase mean Pd/Pa`;
                 </video>
                 <p class="study__error" role="status" hidden>The vessel did not load. Reload the page to try again.</p>
               </div>
-              <p class="study__video-note">Instantaneous Pd(t)/Pa(t)</p>
+              <div class="study__bar">
+                <button type="button" class="study__play" aria-label="Play the cycle" hidden>
+                  <span class="study__icon" data-icon="play" aria-hidden="true" set:html={playIcon} />
+                  <span class="study__icon" data-icon="pause" aria-hidden="true" hidden set:html={pauseIcon} />
+                </button>
+                <p class="study__video-note">Instantaneous Pd(t)/Pa(t)</p>
+              </div>
               <table class="study__values">
                 <caption class="sr-only">Comparison for calcium score {calciumScore(c.calcium)}</caption>
                 <thead><tr>{legend.map((label) => <th scope="col">{label}</th>)}</tr></thead>
@@ -142,11 +150,32 @@ const phases = `${formatInt(results.phaseCount)}-phase mean Pd/Pa`;
     for (const panel of panels) {
       const video = panel.querySelector('video');
       const error = panel.querySelector<HTMLElement>('.study__error');
+      /*
+        With scripts, the site's own play control replaces the browser's bar,
+        which at this width covers the vessel. Without scripts the native
+        controls stay.
+      */
+      const play = panel.querySelector<HTMLButtonElement>('.study__play');
+      if (video && play) {
+        video.controls = false;
+        play.hidden = false;
+        const toggle = () => { if (video.paused) void video.play().catch(() => {}); else video.pause(); };
+        const sync = () => {
+          const playing = !video.paused;
+          play.setAttribute('aria-label', playing ? 'Pause the cycle' : 'Play the cycle');
+          for (const icon of play.querySelectorAll<HTMLElement>('[data-icon]')) icon.hidden = (icon.dataset.icon === 'pause') !== playing;
+        };
+        play.addEventListener('click', toggle);
+        video.addEventListener('click', toggle);
+        video.addEventListener('play', sync);
+        video.addEventListener('pause', sync);
+      }
       const onError = () => {
         if (panel.hasAttribute('data-failed')) return;
         panel.setAttribute('data-failed', '');
         if (video) video.hidden = true;
         if (error) error.hidden = false;
+        if (play) play.hidden = true;
         console.error('A4dctResults: a vessel video did not load.', video?.currentSrc || video?.querySelector('source')?.src);
       };
       video?.addEventListener('error', onError);
@@ -205,7 +234,26 @@ const phases = `${formatInt(results.phaseCount)}-phase mean Pd/Pa`;
   .study__axis { margin-top: var(--space-1); }
   .study__stage { position: relative; min-height: 16rem; }
   video { display: block; width: 100%; height: 16rem; object-fit: contain; background: var(--bg); }
-  .study__video-note { margin-block: var(--space-1); }
+  .study__bar { display: flex; align-items: center; gap: var(--space-1); margin-block: var(--space-1); }
+  .study__play {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color var(--duration-quick) var(--ease-out);
+  }
+  .study__play:hover { border-color: var(--ink-3); }
+  .study__play:focus-visible { outline: var(--ring); outline-offset: var(--ring-offset); }
+  .study__icon { display: block; width: 1rem; height: 1rem; }
+  .study__icon :global(svg) { display: block; width: 100%; height: 100%; fill: currentColor; }
+  video:not([controls]) { cursor: pointer; }
   .study__values { width: 100%; border-collapse: collapse; border-top: 1px solid var(--line); }
   .study__values th { font-family: var(--font-ui); font-weight: 400; font-size: var(--size-mono); color: var(--ink-2); }
   .study__values td { font-family: var(--font-mono); font-size: var(--size-ui); color: var(--ink); }
@@ -227,10 +275,10 @@ const phases = `${formatInt(results.phaseCount)}-phase mean Pd/Pa`;
     text-align: center;
     text-wrap: pretty;
   }
-  .study__case[data-failed] .study__video-note { visibility: hidden; }
+  .study__case[data-failed] .study__bar { visibility: hidden; }
   [hidden] { display: none; }
   @media (prefers-reduced-motion: reduce) {
-    select { transition: none; }
+    select, .study__play { transition: none; }
   }
   @media (max-width: 640px) {
     .study__body { padding: var(--space-1); }

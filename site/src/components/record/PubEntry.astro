@@ -147,6 +147,19 @@ const citeShort = cite.replace(pub.venue, venueCode);
     .pub__doi-short {
       display: inline;
     }
+    /* Taller touch targets; inline padding and the summary's own overlay do not move the line. */
+    .pub__doi {
+      padding: 0.35rem 0.5rem;
+      margin-inline: -0.5rem;
+    }
+    .pub__details summary {
+      position: relative;
+    }
+    .pub__details summary::after {
+      content: '';
+      position: absolute;
+      inset: -0.35rem -0.25rem;
+    }
   }
   .pub__details summary {
     display: inline-block;

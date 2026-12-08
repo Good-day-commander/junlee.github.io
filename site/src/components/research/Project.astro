@@ -194,6 +194,9 @@ const restId = `${entry.id}-outputs`;
     .project__outputs[data-collapsed] .project__outputs-rest {
       display: none;
     }
+    .project__outputs a {
+      padding-block: 0.3rem; /* a taller touch target; inline padding does not move the line */
+    }
   }
   /*
     Under 22rem (a phone at 200 % zoom): the column is the project's one
