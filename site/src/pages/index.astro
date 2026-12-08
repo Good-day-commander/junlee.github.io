@@ -21,7 +21,15 @@ import Updates from '@/components/home/Updates.astro';
 import Plate from '@/components/home/Plate.astro';
 import RoleMark from '@/components/RoleMark.astro';
 import { profile } from '@/data/content';
-import { SELECTED, capabilities, listAnd } from '@/lib/schema';
+import { SELECTED, capabilities, listAnd, counts } from '@/lib/schema';
+
+/* Draft: the record as four counts, each from content.ts through lib/schema.ts. */
+const record = [
+  [counts.journal, 'journal articles'],
+  [counts.talks, 'conference talks'],
+  [counts.patents, `patents, ${counts.patentsRegistered} registered`],
+  [counts.awards, 'awards'],
+] as const;
 
 const title = `${profile.role}, ${profile.university}`;
 const description = `${profile.name}, ${profile.role.toLowerCase()} at ${profile.university}: ${listAnd(profile.fields)}.`;
@@ -39,7 +47,17 @@ const shortVenue = (venue: string) =>
 <Base title={title} description={description} footer={{ omit: ['LinkedIn', 'Google Scholar', 'ORCID'] }}>
   <Identity />
   <Plate />
-  <Updates />
+
+  <section class="record wrap" aria-label="Record">
+    <dl class="record__list">
+      {record.map(([n, label]) => (
+        <div class="record__item" data-fade>
+          <dt>{label}</dt>
+          <dd>{n}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
 
   <section class="home-sec home-sec--work wrap" aria-labelledby="work-heading">
     <h2 id="work-heading" class="home-sec__heading" data-fade>Work</h2>
@@ -86,9 +104,50 @@ const shortVenue = (venue: string) =>
       }
     </ol>
   </section>
+  <Updates />
 </Base>
 
 <style>
+  /* Draft: the record strip, four counts on one line between hairlines. */
+  .record {
+    padding-top: var(--space-4);
+  }
+  .record__list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding-block: var(--space-3);
+    border-block: 1px solid var(--line);
+  }
+  .record__item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding-right: var(--space-2);
+  }
+  .record__item dt {
+    order: 2;
+    font-family: var(--font-ui);
+    font-size: var(--size-ui);
+    line-height: 1.3;
+    color: var(--ink-2);
+  }
+  .record__item dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.75rem, 1.2rem + 1.4vw, 2.5rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  @media (max-width: 640px) {
+    .record__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--space-2);
+    }
+  }
   .home-sec {
     padding-top: var(--space-4);
   }
