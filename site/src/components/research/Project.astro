@@ -31,10 +31,10 @@ const restId = `${entry.id}-outputs`;
 <article class:list={['project', compact ? 'project--compact' : 'wrap']} id={entry.id} aria-labelledby={headingId}>
   {anchor && <span id={anchor} class="project__anchor" />}
   <header class="project__head">
-    {compact ? <h3 id={headingId} class="project__title">{entry.title}</h3> : <h2 id={headingId} class="project__title">{entry.title}</h2>}
+    {compact ? <h3 id={headingId} class="project__title">{entry.title}</h3> : <h2 id={headingId} class="project__title" data-rise>{entry.title}</h2>}
     <p class="project__years t-mono">{entry.years}</p>
   </header>
-  <p class="project__summary">{entry.summary}</p>
+  <p class="project__summary" data-fade={compact ? undefined : ''}>{entry.summary}</p>
   {
     first && (
       <p class="project__outputs t-mono">
@@ -48,7 +48,7 @@ const restId = `${entry.id}-outputs`;
     )
   }
   {Astro.slots.has('default') && (
-    <div class="project__demo">
+    <div class="project__demo" data-fade>
       <slot />
     </div>
   )}

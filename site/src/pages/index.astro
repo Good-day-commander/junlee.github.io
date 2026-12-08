@@ -42,14 +42,14 @@ const shortVenue = (venue: string) =>
   <Updates />
 
   <section class="home-sec home-sec--work wrap" aria-labelledby="work-heading">
-    <h2 id="work-heading" class="home-sec__heading">Work</h2>
+    <h2 id="work-heading" class="home-sec__heading" data-fade>Work</h2>
     <ul class="caps">
       {
         capabilities.map((c) => {
           /* The capability name is the row's one link; each row has its own target. */
           const [before, after] = c.inline ? c.row.split(c.inline.text) : [c.row, undefined];
           return (
-            <li class="caps__row">
+            <li class="caps__row" data-fade>
               <p class="caps__name">
                 <a href={c.href}>{c.name}</a>
               </p>
@@ -65,11 +65,11 @@ const shortVenue = (venue: string) =>
   </section>
 
   <section class="home-sec wrap" aria-labelledby="selected-heading">
-    <h2 id="selected-heading" class="home-sec__heading">Selected</h2>
+    <h2 id="selected-heading" class="home-sec__heading" data-fade>Selected</h2>
     <ol class="sel">
       {
         SELECTED.map((p) => (
-          <li class="sel__row">
+          <li class="sel__row" data-fade>
             <span class="sel__year t-mono">{p.year}</span>
             <p class="sel__title">{p.title}</p>
             <span class="sel__meta">

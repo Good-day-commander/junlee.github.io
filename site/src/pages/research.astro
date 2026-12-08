@@ -58,13 +58,34 @@ const description = `${profile.name}'s research, project by project, newest firs
   ogAlt={`${profile.name}, Research: the neural operator entry with its vessel plate and the CFD | PINO wipe`}
 >
   <header class="r-head wrap">
-    <h1 class="r-head__title">Research</h1>
+    <h1 class="r-head__title" data-rise>Research</h1>
+    <nav class="r-jump t-mono" aria-label="Projects" data-fade>
+      {researchFeatured.map((e, i) => <>{i > 0 && <span class="r-jump__sep">{' · '}</span>}<a href={`#${e.id}`}>{e.title}</a></>)}
+    </nav>
   </header>
 
   {
     researchFeatured.map((entry) =>
       entry.demo === 'flow' ? (
         <Project entry={entry} anchor={LEGACY_ANCHORS.flow}>
+          <dl class="pairs">
+            <div class="pairs__item">
+              <dt>CFD on {flow.cfdCores} CPU cores</dt>
+              <dd><span class="pairs__pre">up to</span> {flow.cfdMaxMin}<span class="pairs__unit">{' '}min</span></dd>
+            </div>
+            <div class="pairs__item pairs__item--to">
+              <dt>PINO on one GPU</dt>
+              <dd>{flow.inference.replace(/[^0-9.]+$/, '')}<span class="pairs__unit">{' '}s</span></dd>
+            </div>
+            <div class="pairs__item">
+              <dt>FFR by CFD</dt>
+              <dd>{flow.ffrCfd2}</dd>
+            </div>
+            <div class="pairs__item pairs__item--to">
+              <dt>FFR by PINO</dt>
+              <dd>{flow.ffrPino2}</dd>
+            </div>
+          </dl>
           <div class="art-grid">
             <figure class="art">
               <Frame plate class="art__frame art__frame--viewer">
@@ -278,6 +299,99 @@ const description = `${profile.name}'s research, project by project, newest firs
     font-size: clamp(2.25rem, 1.6rem + 3vw, 4rem);
     line-height: 1;
     letter-spacing: -0.025em;
+  }
+
+  /* Draft: the featured projects as one row of in-page links under the h1; phones scroll it sideways. */
+  .r-jump {
+    padding-block: 0.6rem;
+    border-block: 1px solid var(--line);
+    color: var(--ink-2);
+    line-height: 1.9;
+  }
+  .r-jump a {
+    padding-block: 0.3rem;
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--duration-quick) var(--ease-out);
+  }
+  .r-jump a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+  }
+  .r-jump__sep {
+    color: var(--ink-3);
+  }
+  @media (max-width: 640px) {
+    .r-jump {
+      white-space: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+  }
+
+  /* Draft: the PINO result as two number pairs, CFD then PINO, above the plates. */
+  .pairs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    margin: 0;
+  }
+  .pairs__item {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.9rem var(--space-3) 0.2rem 0;
+  }
+  .pairs__item + .pairs__item {
+    padding-left: var(--space-3);
+    border-left: 1px solid var(--line-soft);
+  }
+  .pairs dt {
+    order: 2;
+    font-family: var(--font-ui);
+    font-size: var(--size-ui);
+    line-height: 1.35;
+    color: var(--ink-2);
+  }
+  .pairs dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' 92;
+    font-weight: 600;
+    font-size: clamp(2rem, 1.2rem + 2.4vw, 3.25rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .pairs__item--to dd {
+    color: var(--ink);
+  }
+  .pairs__unit {
+    font-size: 0.45em;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .pairs__pre {
+    font-family: var(--font-ui);
+    font-size: max(0.3em, 0.8rem);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  @media (max-width: 640px) {
+    .pairs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pairs .pairs__item:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .pairs__item:nth-child(n + 3) {
+      border-top: 1px solid var(--line-soft);
+      margin-top: 0.7rem;
+    }
   }
 
   /*

@@ -40,6 +40,7 @@ const isCurrent = (href: string) => current === strip(href) || current.startsWit
     </nav>
     <Button href={`mailto:${profile.email}`} size="compact" class="nav__email">Email</Button>
   </div>
+  <span class="nav__progress" aria-hidden="true"></span>
 </header>
 
 <style>
@@ -49,6 +50,30 @@ const isCurrent = (href: string) => current === strip(href) || current.startsWit
     z-index: 50;
     border-bottom: 1px solid var(--line);
     background: var(--bg);
+  }
+  /* Draft: a 2px signal line under the nav that fills as the page scrolls (scroll-driven; absent where unsupported or motion is reduced). */
+  .nav__progress {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .nav__progress {
+        display: block;
+        position: absolute;
+        inset: auto 0 -1px 0;
+        height: 2px;
+        background: var(--signal);
+        transform-origin: 0 50%;
+        transform: scaleX(0);
+        animation: nav-progress linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+  @keyframes nav-progress {
+    to {
+      transform: scaleX(1);
+    }
   }
   .nav__row {
     display: flex;

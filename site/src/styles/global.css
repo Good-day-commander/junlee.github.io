@@ -476,3 +476,41 @@ a:hover > .link-icon {
     flex-wrap: wrap;
   }
 }
+
+/*
+  Reveals (draft): words of a [data-rise] line rise from under their own line,
+  a [data-fade] block eases up 14px, each once on entering the viewport
+  (layouts/Base.astro). Screen only, and only under html.js-motion, which the
+  head script sets where motion is welcome; print, no-JS and reduced motion
+  read the page whole.
+*/
+@media screen {
+  .js-motion [data-rise]:not([data-rise-ready]) {
+    visibility: hidden;
+  }
+  .rise-w {
+    display: inline-block;
+    clip-path: inset(-0.12em -0.08em -0.22em -0.08em);
+  }
+  .rise-w > span {
+    display: inline-block;
+    transform: translateY(125%);
+    transition: transform 760ms var(--ease-out);
+    transition-delay: calc(var(--k, 0) * 80ms + var(--i, 0) * 42ms);
+  }
+  .is-in .rise-w > span {
+    transform: none;
+  }
+  .js-motion [data-fade] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 620ms var(--ease-out),
+      transform 620ms var(--ease-out);
+    transition-delay: calc(var(--k, 0) * 70ms + var(--fade-delay, 0ms));
+  }
+  .js-motion [data-fade].is-in {
+    opacity: 1;
+    transform: none;
+  }
+}
