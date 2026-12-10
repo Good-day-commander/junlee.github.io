@@ -38,6 +38,12 @@ ROOT = os.path.dirname(SITE)
 SRC = os.path.join(ROOT, 'website_assets', 'a4dct-original')
 OUT = os.path.join(SITE, 'public', 'media', 'a4dct')
 
+# Since 2026-12-08 the page shows nine cases rendered from a later deck, with a white-ground
+# "-light.mp4" beside each film video. The originals this script reads are the earlier five, so
+# a plain run would put five old renders back. It runs only when asked for by name.
+if '--force' not in sys.argv:
+    sys.exit('a4dct-mask: the published renders no longer come from website_assets/a4dct-original; see MAINTENANCE.md. Pass --force to run anyway.')
+
 try:
     import imageio_ffmpeg
 

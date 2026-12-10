@@ -39,7 +39,7 @@ import { plateSentence, flow } from '@/lib/schema';
     <HeroViewer client:visible quiet manifestUrl={DEFAULT_MANIFEST_URL} summary={DEFAULT_SUMMARY} />
   </Frame>
   <div class="home-plate__under">
-    {/* Draft: the result as four figures; the sentence stays in the HTML for readers who do not see the figures. */}
+    {/* The result as four figures; the sentence stays in the HTML for readers who do not see the figures. */}
     <dl class="result" aria-hidden="true">
       <div class="result__item">
         <dt>CFD on {flow.cfdCores} CPU cores</dt>
@@ -128,7 +128,7 @@ import { plateSentence, flow } from '@/lib/schema';
     color: var(--ink);
     text-wrap: pretty;
   }
-  /* Draft: the four figures say what the sentence says, so the sentence is read by screen readers and agents only. */
+  /* The four figures say what the sentence says, so the sentence is read by screen readers and agents only. */
   .home-plate__line--quiet {
     position: absolute;
     width: 1px;
@@ -198,7 +198,7 @@ import { plateSentence, flow } from '@/lib/schema';
     white-space: nowrap;
   }
 
-  /* Draft: on the wider column the home plate is a 5:2 strip, so the plate and its sentence stay in the first screen. */
+  /* On the wider column the home plate is a 5:2 strip, so the plate and its sentence stay in the first screen. */
   @media (min-width: 900px) {
     .home-plate > :global(.home-plate__frame) {
       aspect-ratio: 5 / 2;

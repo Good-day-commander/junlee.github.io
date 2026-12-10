@@ -478,7 +478,7 @@ a:hover > .link-icon {
 }
 
 /*
-  Reveals (draft): words of a [data-rise] line rise from under their own line,
+  Reveals: words of a [data-rise] line rise from under their own line,
   a [data-fade] block eases up 14px, each once on entering the viewport
   (layouts/Base.astro). Screen only, and only under html.js-motion, which the
   head script sets where motion is welcome; print, no-JS and reduced motion
