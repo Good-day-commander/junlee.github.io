@@ -43,7 +43,7 @@ async function main() {
       if (!response || !response.ok()) throw new Error(`${card.route}: HTTP ${response ? response.status() : 'no response'}`);
       await page.evaluate(() => document.fonts.ready);
       /* A card may frame one entry (the research card shows the PINO plate, not the newest project). */
-      if (card.focus) await page.evaluate((sel) => document.querySelector(sel)?.scrollIntoView({ block: 'start' }), card.focus);
+      if (card.focus) await page.evaluate((sel) => { document.querySelector(sel)?.scrollIntoView({ block: 'start' }); scrollBy(0, 40); /* the last line of the section above stays under the nav */ }, card.focus);
       await page.waitForTimeout(settleMs);
       const target = path.join(publicDir, card.file);
       await page.screenshot({ path: target, fullPage: false, animations: 'allow' });

@@ -57,7 +57,6 @@ import {
 import { CV_PDF, counts, interestsLine, projectsHeading, talkShortVenue } from '@/lib/schema';
 import filePdf from '@phosphor-icons/core/assets/regular/file-pdf.svg?raw';
 import arrowUpRight from '@phosphor-icons/core/assets/regular/arrow-up-right.svg?raw';
-import portrait from '@/assets/photos/profile-main.jpg';
 import photoAcfm from '@/assets/photos/gallery-acfm-2025.jpg';
 import photoDmd from '@/assets/photos/gallery-dmd-2026.jpg';
 import photoYonsei from '@/assets/photos/gallery-talk-yonsei.jpg';
@@ -204,7 +203,7 @@ const emblemOf = (org: string) => (/Yonsei/.test(org) ? yonseiEmblem.src : /Pusa
   title="CV"
   description={description}
   ogImage="/og/cv.png"
-  ogAlt={`${profile.name}, curriculum vitae: the CV action bar, his portrait and the head of the CV.`}
+  ogAlt={`${profile.name}, curriculum vitae: the CV action bar and the head of the CV.`}
   footer={{ omit: ['LinkedIn'] }}
   width="record"
 >
@@ -224,16 +223,6 @@ const emblemOf = (org: string) => (/Yonsei/.test(org) ? yonseiEmblem.src : /Pusa
 
   <article class="cv wrap">
     <header class="cv-head">
-      <Image
-        src={portrait}
-        alt={`${profile.name}, portrait.`}
-        width={120}
-        height={120}
-        densities={[1, 2]}
-        format="webp"
-        quality={85}
-        class="cv-head__portrait"
-      />
       <div class="cv-head__id">
         <h1 class="cv-head__name">{profile.name}</h1>
         <p id="interests" class="cv-head__intro">{interestsLine}</p>
@@ -584,7 +573,6 @@ const emblemOf = (org: string) => (/Yonsei/.test(org) ? yonseiEmblem.src : /Pusa
     .skip-link,
     .cv-bar,
     .cv-jump,
-    .cv-head__portrait,
     .photos,
     .pub__details {
       display: none !important;
@@ -664,7 +652,7 @@ const emblemOf = (org: string) => (/Yonsei/.test(org) ? yonseiEmblem.src : /Pusa
   /* Header */
   .cv-head {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     align-items: start;
     padding-bottom: var(--space-3);
@@ -705,15 +693,6 @@ const emblemOf = (org: string) => (/Yonsei/.test(org) ? yonseiEmblem.src : /Pusa
     text-decoration-color: var(--line);
   }
   /* On screen the nav holds Email and the footer holds Scholar and ORCID; the row stays for print. */
-  .cv-head :global(.cv-head__portrait) {
-    width: 5rem;
-    height: 5rem;
-    object-fit: cover;
-    object-position: 50% 28%;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--bg-1);
-  }
 
   /* The research interests, one sentence under the name (the #interests anchor). */
   .cv-head__intro {
@@ -1080,10 +1059,6 @@ const emblemOf = (org: string) => (/Yonsei/.test(org) ? yonseiEmblem.src : /Pusa
   }
 
   @media (max-width: 760px) {
-    .cv-head :global(.cv-head__portrait) {
-      width: 4rem;
-      height: 4rem;
-    }
     .row,
     .skills__group {
       grid-template-columns: minmax(0, 1fr);
@@ -1131,7 +1106,7 @@ const emblemOf = (org: string) => (/Yonsei/.test(org) ? yonseiEmblem.src : /Pusa
     }
   }
   /*
-    Under 22rem (a phone at 200 % zoom): the portrait sits over the name, a
+    Under 22rem (a phone at 200 % zoom): a
     talk's venue and format take their own lines under the title, a format
     may break inside itself, and a patent's mark and number may stack.
   */

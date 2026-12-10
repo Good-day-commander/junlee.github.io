@@ -4,7 +4,7 @@
 */
 import type { APIRoute } from 'astro';
 import { getImage } from 'astro:assets';
-import portrait from '@/assets/photos/profile-main.jpg';
+import portrait from '@/assets/photos/profile-home.jpg';
 import { SITE, cvJson } from '@/lib/schema';
 
 export const prerender = true;

@@ -49,8 +49,8 @@ Facts live only in `site/src/data/content.ts`; pages, twins (`*.md.ts`, `llms*.t
 
 ## Swap the portrait
 
-1. Replace `site/src/assets/photos/profile-main.jpg` (same file name; square or near-square, face in the upper third, at least 400 px). It feeds the home identity block, the CV header and the JSON-LD `Person.image`.
-2. If the face sits differently, adjust `object-position` (now `50% 28%`) in `src/components/home/Identity.astro` and the CV header style in `src/pages/cv.astro`.
+1. Replace `site/src/assets/photos/profile-home.jpg` (same file name; a 4:5 head-and-shoulders crop, at least 768 px wide). It feeds the home identity block, the JSON-LD `Person.image` and `cv.json`. The CV carries no photo (owner, 2026-12-10).
+2. The frame is 12rem by 15rem (5.5rem wide on phones) in `src/components/home/Identity.astro`; crop the file itself rather than shifting it with `object-position`.
 3. No identifiable patients or third parties in the frame. Validate, then regenerate the OG images (below).
 
 ## Add a talk or a patent
