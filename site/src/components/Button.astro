@@ -91,7 +91,8 @@ const classes = ['btn', `btn--${variant}`, { 'btn--compact': size === 'compact' 
     transition:
       background-color var(--duration-quick) var(--ease-out),
       border-color var(--duration-quick) var(--ease-out),
-      color var(--duration-quick) var(--ease-out);
+      color var(--duration-quick) var(--ease-out),
+      transform var(--duration-quick) var(--ease-out);
   }
   .btn--compact {
     min-height: 2rem;
@@ -117,8 +118,9 @@ const classes = ['btn', `btn--${variant}`, { 'btn--compact': size === 'compact' 
     background: var(--ink);
     color: var(--bg);
   }
+  /* A press sinks the button a little and the release eases it back. */
   .btn:active {
-    transform: translateY(1px);
+    transform: scale(0.97);
   }
   .btn:disabled,
   .btn[aria-disabled='true'] {

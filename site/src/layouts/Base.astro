@@ -24,7 +24,7 @@
   own.
 
   Motion: the inline script at the end of <body> marks a disclosure
-  (.updates, .more, .cv-fold) with data-motion when a reader clicks its
+  (.updates, .more, .others__fold, .cv-fold) with data-motion when a reader clicks its
   summary, for the length of the move; that gates the height transition in
   styles/global.css, so a fold a script or the browser opens or closes
   (on load, by an anchor, by find in page) snaps.
@@ -244,7 +244,7 @@ const ogAlt =
         'click',
         (e) => {
           const d = e.target instanceof Element ? e.target.closest('summary')?.parentElement : null;
-          if (!d || !d.matches('.updates, .more, .cv-fold')) return;
+          if (!d || !d.matches('.updates, .more, .others__fold, .cv-fold')) return;
           d.dataset.motion = '';
           clearTimeout(d.motionEnd);
           d.motionEnd = setTimeout(() => delete d.dataset.motion, 600);

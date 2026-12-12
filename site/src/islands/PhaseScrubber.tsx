@@ -48,6 +48,7 @@ import {
 import playIcon from '@phosphor-icons/core/assets/regular/play.svg?raw';
 import pauseIcon from '@phosphor-icons/core/assets/regular/pause.svg?raw';
 import { cssGradient } from '@/lib/colormaps';
+import { useSegmentIndicator } from './useSegmentIndicator';
 import { formatDecimal, formatInt } from '@/lib/format';
 import {
   acquiredPhases,
@@ -98,6 +99,8 @@ export default function PhaseScrubber({
   const [failed, setFailed] = useState<Record<ImageField, boolean>>({ pressure: false, wss: false });
   const [retry, setRetry] = useState(0);
   const [field, setField] = useState<ImageField>(initialField);
+  const segmentRef = useRef<HTMLFieldSetElement>(null);
+  useSegmentIndicator(segmentRef, `${compact}:${field}`);
   const [phase, setPhase] = useState(0);
   const [play, setPlay] = useState<'off' | 'loop' | 'once'>('off');
   const [dragging, setDragging] = useState(false);
@@ -504,7 +507,7 @@ export default function PhaseScrubber({
         <div className={s.side}>
           {readout}
           {note && <p className={s.note}>{note}</p>}
-          <fieldset className={s.segment}>
+          <fieldset ref={segmentRef} className={s.segment}>
             <legend className={s.srOnly}>Field</legend>
             {FIELDS.map((f) => (
               <button

@@ -393,7 +393,7 @@
 }
 
 /*
-  Disclosures (the home Updates row, research Method and metrics, the CV's
+  Disclosures (the home Updates row, research Method and metrics and Other projects, the CV's
   phone folds): when a reader opens or closes one, its content eases its
   height over --duration-base instead of snapping, with no fade, slide or
   stagger. The gate is data-motion on that details, set by a click on its
@@ -406,18 +406,18 @@
   so do browsers without ::details-content or interpolate-size.
 */
 @media screen and (prefers-reduced-motion: no-preference) {
-  :is(.updates, .more, .cv-fold) {
+  :is(.updates, .more, .others__fold, .cv-fold) {
     interpolate-size: allow-keywords;
   }
-  :is(.updates, .more, .cv-fold)::details-content {
+  :is(.updates, .more, .others__fold, .cv-fold)::details-content {
     block-size: 0;
     overflow: clip;
     overflow-clip-margin: 0.25rem;
   }
-  :is(.updates, .more, .cv-fold)[open]::details-content {
+  :is(.updates, .more, .others__fold, .cv-fold)[open]::details-content {
     block-size: auto;
   }
-  :is(.updates, .more, .cv-fold)[data-motion]::details-content {
+  :is(.updates, .more, .others__fold, .cv-fold)[data-motion]::details-content {
     transition:
       block-size var(--duration-base) var(--ease-out),
       content-visibility var(--duration-base) allow-discrete;

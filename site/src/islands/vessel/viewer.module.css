@@ -365,6 +365,40 @@
   cursor: not-allowed;
 }
 
+/*
+  The pressed segment's underline as one bar that slides between segments
+  (useSegmentIndicator sets its box and the data-ind mark). Unmarked, each
+  pressed button draws its own underline.
+*/
+.segment[data-ind]::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: var(--seg-w);
+  height: 2px;
+  background: var(--signal);
+  transform: translate(var(--seg-x), var(--seg-y));
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    width var(--duration-base) var(--ease-out);
+  pointer-events: none;
+}
+.segment[data-ind] .segBtn[aria-pressed='true'] {
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .segment[data-ind]::after {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .segment[data-ind]::after {
+    display: none;
+  }
+}
+
 /* Touch-sized segments wherever the toggle replaces the handle, and on coarse pointers. */
 .root[data-control='toggle'] .segBtn {
   min-height: 2.75rem;
@@ -515,7 +549,8 @@
     gap: 0.5rem 0.75rem;
   }
   .root[data-mode='chapter'] .segment {
-    position: static;
+    position: relative;
+    inset: auto;
     transform: none;
   }
   .root[data-mode='chapter'] .segBtn {

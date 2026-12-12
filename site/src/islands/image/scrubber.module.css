@@ -288,6 +288,7 @@
 
 /* Segmented control: the Flow field toggle's rectangle */
 .segment {
+  position: relative;
   display: inline-flex;
   margin: 0;
   padding: 0;
@@ -339,6 +340,40 @@
   outline-offset: var(--ring-offset);
 }
 
+/*
+  The pressed segment's underline as one bar that slides between segments
+  (useSegmentIndicator sets its box and the data-ind mark). Unmarked, each
+  pressed button draws its own underline.
+*/
+.segment[data-ind]::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: var(--seg-w);
+  height: 2px;
+  background: var(--signal);
+  transform: translate(var(--seg-x), var(--seg-y));
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    width var(--duration-base) var(--ease-out);
+  pointer-events: none;
+}
+.segment[data-ind] .segBtn[aria-pressed='true'] {
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .segment[data-ind]::after {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .segment[data-ind]::after {
+    display: none;
+  }
+}
+
 /* Ghost action: the Replay rectangle */
 .ghost {
   display: inline-flex;
@@ -359,14 +394,15 @@
   cursor: pointer;
   transition:
     background-color var(--duration-quick) var(--ease-out),
-    color var(--duration-quick) var(--ease-out);
+    color var(--duration-quick) var(--ease-out),
+    transform var(--duration-quick) var(--ease-out);
 }
 .ghost:hover {
   background: var(--ink);
   color: var(--bg);
 }
 .ghost:active {
-  transform: translateY(1px);
+  transform: scale(0.97);
 }
 .ghost:disabled {
   opacity: 0.5;

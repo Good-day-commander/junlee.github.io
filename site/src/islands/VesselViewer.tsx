@@ -85,6 +85,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { cssDivergingGradient, cssGradient } from '@/lib/colormaps';
+import { useSegmentIndicator } from './useSegmentIndicator';
 import { formatInt, formatPaRange } from '@/lib/format';
 import { fieldColors, fieldNote, legendFor, type FieldColors, type Legend } from './vessel/colors';
 import { summaryFor, summaryOf, type ViewerSummary } from './vessel/summary';
@@ -563,6 +564,10 @@ export function VesselViewer({
   const showHandle = status === 'ready' && field !== 'error' && !useToggle;
   const showTwoState = status === 'ready' && field !== 'error' && useToggle;
   const showFields = mode === 'chapter' && !quiet && status === 'ready';
+  const fieldsRef = useRef<HTMLFieldSetElement>(null);
+  const twoStateRef = useRef<HTMLFieldSetElement>(null);
+  useSegmentIndicator(fieldsRef, `${showFields}:${field}`);
+  useSegmentIndicator(twoStateRef, `${showTwoState}:${wipe >= 0.5}`);
   /* Notes for the error and speed fields (chapter only), shown while their field is chosen. */
   const notes =
     mode === 'chapter' && !quiet && summary
@@ -693,7 +698,7 @@ export function VesselViewer({
           {(showFields || showTwoState) && (
             <div className={s.controls}>
               {showFields && (
-                <fieldset className={`${s.segment} ${s.fields}`}>
+                <fieldset ref={fieldsRef} className={`${s.segment} ${s.fields}`}>
                   <legend>Field</legend>
                   {FIELDS.map((f) => (
                     <button
@@ -709,7 +714,7 @@ export function VesselViewer({
                 </fieldset>
               )}
               {showTwoState && (
-                <fieldset className={`${s.segment} ${s.twoState}`}>
+                <fieldset ref={twoStateRef} className={`${s.segment} ${s.twoState}`}>
                   <legend>Shown solution</legend>
                   <button
                     type="button"
