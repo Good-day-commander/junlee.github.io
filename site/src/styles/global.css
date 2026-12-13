@@ -425,6 +425,23 @@
 }
 
 /*
+  Page to page (home, /research, /cv): the old page cross-fades into the new
+  one over --duration-base instead of cutting, where the browser supports
+  cross-document view transitions. Elsewhere, under reduced motion and in
+  print, a navigation cuts as before.
+*/
+@media screen and (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--duration-base);
+    animation-timing-function: var(--ease-out);
+  }
+}
+
+/*
   Inline link icon (Phosphor regular, inlined as SVG, never a glyph): 1em,
   ink-3 at rest, signal while its link is hovered. Used by the quiet
   "How it works" and "the CV" links.
