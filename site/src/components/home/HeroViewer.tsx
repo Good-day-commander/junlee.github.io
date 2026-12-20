@@ -27,7 +27,7 @@ export interface HeroViewerProps {
   /** Measured inference time in seconds (manifest timing.pino.inference_ms_median / 1000). Unused when quiet. */
   inferenceSeconds?: number;
   /**
-    "FFR Pd/Pa 0.83 CFD · 0.82 PINO", computed in Astro. Kept for the
+    "FFR Pd/Pa 0.83 CFD / 0.82 PINO", computed in Astro. Kept for the
     current Hero.astro; prefer ffrCfd / ffrPino, which this island formats
     itself (two decimals, the site's FFR precision in chrome).
   */
@@ -53,20 +53,20 @@ export interface HeroViewerProps {
 
 /*
   The readout is two fixed lines, never one string left to wrap: a label
-  line "FFR Pd/Pa" and a value line "CFD 0.83 · PINO 0.82", so a narrow
+  line "FFR Pd/Pa" and a value line "CFD 0.83 / PINO 0.82", so a narrow
   frame cannot split a value from its solver. The older single-string prop
   is parsed into the same two lines.
 */
-const FFR_LINE = /^(.*?)\s+([\d.]+)\s+CFD\s+·\s+([\d.]+)\s+PINO\s*$/;
+const FFR_LINE = /^(.*?)\s+([\d.]+)\s+CFD\s+\/\s+([\d.]+)\s+PINO\s*$/;
 
 function ffrLines(ffrLine?: string, cfd?: number, pino?: number): [string, string] | null {
   if (typeof cfd === 'number' && typeof pino === 'number') {
-    return ['FFR Pd/Pa', `CFD ${formatDecimal(cfd, 2)} · PINO ${formatDecimal(pino, 2)}`];
+    return ['FFR Pd/Pa', `CFD ${formatDecimal(cfd, 2)} / PINO ${formatDecimal(pino, 2)}`];
   }
   if (!ffrLine) return null;
   const m = FFR_LINE.exec(ffrLine);
   if (!m) return [ffrLine, ''];
-  return [m[1], `CFD ${formatDecimal(Number(m[2]), 2)} · PINO ${formatDecimal(Number(m[3]), 2)}`];
+  return [m[1], `CFD ${formatDecimal(Number(m[2]), 2)} / PINO ${formatDecimal(Number(m[3]), 2)}`];
 }
 
 const NOWRAP = { whiteSpace: 'nowrap' } as const;
@@ -159,7 +159,7 @@ export default function HeroViewer({
           </span>
         )}
         <span className="hero__readout-line" style={NOWRAP}>
-          inference <span className="hero__count">{formatSeconds(shown)}</span> · {gpu}
+          inference <span className="hero__count">{formatSeconds(shown)}</span> / {gpu}
         </span>
       </p>
     </>

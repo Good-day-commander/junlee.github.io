@@ -10,6 +10,7 @@
   island, so none of this ships to the browser.
 */
 import {
+  a4dctResults,
   awards,
   cfdReference,
   education,
@@ -29,6 +30,7 @@ import {
   type Project,
   type Publication,
   type ResearchProject,
+  type ResearchVisual,
   type Talk,
 } from '@/data/content';
 import { pino, pulse, parseCohortN, parseFolds, parseNetworkCount, parseRank } from '@/components/research/data';
@@ -111,13 +113,13 @@ export function revisionLabel(p: Publication): string {
 /** A calcium score as the A⁺4DCT plate prints it: whole scores without decimals, the others to one ("99.5", "1 278"). */
 export const calciumScore = (score: number): string => formatDecimal(score, Number.isInteger(score) ? 0 : 1);
 
-/** "Computer Methods and Programs in Biomedicine · 265, 108740 · 2025" (same rule as the CV page). */
+/** "Computer Methods and Programs in Biomedicine / 265, 108740 / 2025" (same rule as the CV page). */
 function citationLine(p: Publication): string {
   const parts: string[] = [p.venue];
   const where = [p.volume, p.article ?? p.pages].filter(Boolean).join(', ');
   if (where) parts.push(where);
   if (p.year) parts.push(p.year);
-  return parts.join(' · ');
+  return parts.join(' / ');
 }
 
 /** One range rule for the site: spaced en dash when an end has a space, closed otherwise. */
@@ -180,7 +182,7 @@ export const counts = {
   fellowships: fellowships.length,
 };
 
-/** "4 journal articles · 2 proceedings · 16 talks · 16 patents (2 registered) · 7 funded projects (participating researcher) · 4 awards" */
+/** "4 journal articles / 2 proceedings / 16 talks / 16 patents (2 registered) / 7 funded projects (participating researcher) / 4 awards" */
 export const countsLine = [
   `${counts.journal} journal articles`,
   `${counts.proceedings} proceedings`,
@@ -188,7 +190,7 @@ export const countsLine = [
   `${counts.patents} patents (${counts.patentsRegistered} registered)`,
   `${counts.projects} funded projects (${projectRole})`,
   `${counts.awards} awards`,
-].join(' · ');
+].join(' / ');
 
 /** The CV section heading for the funded projects, with his role; cv.astro, cv.md and llms-full.txt print it. */
 export const projectsHeading = `Funded projects (${projectRole})`;
@@ -205,6 +207,8 @@ export const flow = {
   triangles: formatInt(pino.triangleCount),
   streamlines: formatInt(pino.mesh.streamlines),
   probes: `${formatMm(pino.geometry.ffr_probes.proximal.s_mm)} and ${formatMm(pino.geometry.ffr_probes.distal.s_mm)}`,
+  pressureR2: formatDecimal(pc.pressure_Pa.R2, 3),
+  medianPressureR2: formatDecimal(pk.pressure_R2.median, 3),
   ffrDelta: formatDecimal(Math.abs(pc.ffr.cfd - pc.ffr.pino), 3),
   volumeNodes: pino.timing.pino.query_points,
   inference: formatSeconds(pino.timing.pino.inference_ms_median / 1000),
@@ -225,7 +229,7 @@ export const flow = {
     ['Pressure R²', formatDecimal(pc.pressure_Pa.R2, 3), formatDecimal(pk.pressure_R2.median, 3)],
     ['Pressure MAE', `${formatDecimal(pc.pressure_Pa.MAE / 1000, 1)} kPa`, `${formatDecimal(pk.pressure_MAE_Pa.median / 1000, 1)} kPa`],
     ['Speed R²', formatDecimal(pc.velocity_mps.R2, 3), formatDecimal(pk.velocity_R2.median, 3)],
-    ['FFR, Pd/Pa', `CFD ${formatDecimal(pc.ffr.cfd, 3)} · PINO ${formatDecimal(pc.ffr.pino, 3)}`, `MAE vs CFD ${formatDecimal(pk.ffr_MAE_vs_cfd, 3)}`],
+    ['FFR, Pd/Pa', `CFD ${formatDecimal(pc.ffr.cfd, 3)} / PINO ${formatDecimal(pc.ffr.pino, 3)}`, `MAE vs CFD ${formatDecimal(pk.ffr_MAE_vs_cfd, 3)}`],
   ] as [string, string, string][],
 };
 
@@ -267,14 +271,15 @@ export const flowLegends = {
 }
 
 /** The plate caption on the home page (two mono lines), in the same order and formatting. */
-export const plateCaptionItems = [`${flow.nodes} nodes`, `FFR CFD ${flow.ffrCfd2} · PINO ${flow.ffrPino2}`];
-export const plateCaption = plateCaptionItems.join(' · ');
+export const plateCaptionItems = [`${flow.nodes} nodes`, `FFR CFD ${flow.ffrCfd2} / PINO ${flow.ffrPino2}`];
+export const plateCaption = plateCaptionItems.join(' / ');
 /** CFD against PINO time: a measured bound beside a measured median; no speed-up factor is printed. */
-export const timingItems = [`CFD up to ${flow.cfdMaxMin} min on ${flow.cfdCores} CPU cores`, `PINO ${flow.inference} on one ${flow.gpuShort}`];
-export const timingLine = timingItems.join(' · ');
+export const timingItems = [`Reference CFD up to ${flow.cfdMaxMin} min on ${flow.cfdCores} CPU cores`, `Median PINO inference ${flow.inference} on one ${flow.gpuShort}, excluding preprocessing`];
+export const timingLine = timingItems.join(' / ');
 
-/** The home plate's STIX line (device-agnostic: phones show a toggle, not a handle). */
-export const plateSentence = `On this vessel, CFD takes up to ${flow.cfdMaxMin} minutes on ${flow.cfdCores} CPU cores and reads FFR ${flow.ffrCfd2}. My neural operator takes ${formatDecimal(pino.timing.pino.inference_ms_median / 1000, 2)} seconds on one GPU and reads ${flow.ffrPino2}.`;
+/** Screen-reader equivalent of the four home figures. Only the FFR pair is case-specific. */
+export const plateSentence = `Reference CFD takes up to ${flow.cfdMaxMin} min on ${flow.cfdCores} CPU cores. Median PINO inference takes ${flow.inference} on one GPU, excluding preprocessing. This vessel’s FFR is ${flow.ffrCfd2} by CFD and ${flow.ffrPino2} by PINO.`;
+export const comparison = { id: 'pino-comparison', label: 'Compare CFD and PINO' };
 
 /*
   The identity block's three mono proof lines (home, index.md, llms.txt):
@@ -310,8 +315,8 @@ export const proofLines: ProofItem[][] = [
   [
     { text: 'PINO' },
     { text: `${flow.cohortN} patients, ${pinoFolds}-fold cross-validation` },
-    { text: `CFD up to ${flow.cfdMaxMin} min on ${flow.cfdCores} CPU cores` },
-    { text: `${flow.inference} on one GPU` },
+    { text: `Reference CFD up to ${flow.cfdMaxMin} min on ${flow.cfdCores} CPU cores` },
+    { text: `Median PINO inference ${flow.inference} on one GPU` },
   ],
   [
     /* Plain text (Revision 2b): the counts are read, not clicked; the nav CV reaches every section. */
@@ -320,8 +325,8 @@ export const proofLines: ProofItem[][] = [
     { text: `${counts.awards} awards` },
   ],
 ];
-/** The proof lines as plain text, " · " between items. */
-export const proofText = proofLines.map((line) => line.map((i) => i.md ?? i.text).join(' · '));
+/** The proof lines as plain text, " / " between items. */
+export const proofText = proofLines.map((line) => line.map((i) => i.md ?? i.text).join(' / '));
 
 /* Image: the 4D CT phase manifest (J1, Fig. 8, Case 1) */
 interface ImageManifest {
@@ -392,7 +397,7 @@ export const pulseFacts = {
 export const roleLine = `${profile.role}, ${profile.lab}, ${profile.department}, ${profile.university}`;
 export const concurrentLine = `${profile.concurrent.role}, ${profile.concurrent.org}, ${profile.concurrent.project}`;
 /** The four fields of the practice, organ-agnostic (content.ts, profile.fields). */
-export const focusLine = profile.fields.join(' · ');
+export const focusLine = profile.fields.join(' / ');
 /** The CV's one-line research interests. */
 export const interestsLine = `I work across ${listAnd(profile.fields)}.`;
 
@@ -404,38 +409,33 @@ export const links = [
   { label: 'ORCID', href: profile.links.orcid, text: profile.links.orcid },
 ];
 
-const linkRowMd = links.map((l) => `[${l.label}](${l.href})`).join(' · ');
+const linkRowMd = links.map((l) => `[${l.label}](${l.href})`).join(' / ');
 
-/*
-  What I work on, by capability rather than organ (home rows, index.md,
-  llms.txt). One first-person sentence each, all of one kind (owner, 2026-11-12): what I do in the field, with no numbers, results or project lists; each
-  row links to one research project that shows the field (its /research
-  anchor), once (no other home link points there).
-*/
-export const capabilities: { id: string; name: string; href: string; row: string; inline?: { text: string; href: string } }[] = [
+/** Work highlights four current research questions and links to the evidence for each. */
+export const capabilities = [
   {
-    id: 'simulation',
-    name: 'Simulation',
-    href: '/research/#lbm-ctffr',
-    row: `I simulate blood flow in patient-specific vessels reconstructed from CT.`,
+    id: 'coronary-physiology',
+    name: 'Coronary physiology',
+    href: '/research/#ct4d',
+    row: 'Can a CT scan predict what a pressure wire would measure?',
   },
   {
     id: 'ai',
     name: 'Physics-informed AI',
     href: '/research/#pino',
-    row: `I train neural operators that predict the same flow fields without running the simulation.`,
+    row: 'My model predicts pressure throughout an artery from its shape alone.',
   },
   {
-    id: 'biosignals',
-    name: 'Wearable biosignals',
+    id: 'smart-ring',
+    name: 'Smart ring sensing',
     href: '/research/#viscosity',
-    row: `I estimate blood properties and patient state from wearable pulse signals.`,
+    row: 'Blood viscosity varies with shear rate. I estimate the curve from pulse waves and biometrics.',
   },
   {
-    id: 'devices',
-    name: 'Devices and translation',
-    href: '/research/#ffr-simulator',
-    row: `I carry these methods into medical devices, patents and the commercial products CARDIOS and EASYCHECK.`,
+    id: 'emergency-care',
+    name: 'Emergency care',
+    href: '/research/#bolus',
+    row: 'Smartwatch signals helped predict which stable ED patients received an IV fluid bolus.',
   },
 ];
 
@@ -531,15 +531,34 @@ const updatesMd = (indent = '') => updates.map((u) => `${indent}- ${u.label}: ${
 const yearOf = (label: string) => label.match(/\d{4}/)?.[0] ?? '';
 const projectR1 = projects.find((r) => r.id === 'R1');
 
+// Compare in hundredths, the precision of the reported ratios. Equal distances stay ties.
+const changes = a4dctResults.cases.map(({ beforeFfr, afterFfr, clinicalFfr }) => {
+  const distance = (value: number) => Math.abs(Math.round(value * 100) - Math.round(clinicalFfr * 100));
+  return distance(afterFfr) - distance(beforeFfr);
+});
+const closer = changes.filter((d) => d < 0).length;
+const farther = changes.filter((d) => d > 0).length;
+const tied = changes.length - closer - farther;
+const remainder = [
+  farther && `In ${tied ? '' : 'the other '}${numberWord(farther)}, it moved farther away.`,
+  tied && `In ${numberWord(tied)}, the distance stayed the same.`,
+].filter(Boolean).join(' ');
+
 const researchTokens: Record<string, string> = {
+  'a4dct.closer': numberWord(closer),
+  'a4dct.total': numberWord(changes.length),
+  'a4dct.remainder': remainder,
   'pino.inference': flow.inference,
   'cfd.minutes': String(flow.cfdMaxMin),
   'pino.patients': flow.cohortN,
   'pino.folds': String(pinoFolds),
-  'image.acquired': numberWordCap(image.acquired.length),
+  'image.acquired': numberWord(image.acquired.length),
+  'image.phases': numberWord(image.phases),
+  'image.synthesized': numberWord(image.synthesized),
   'image.ffrAccuracy': `${image.ffrAccuracy}${THIN}%`,
   'pulse.networks': numberWordCap(pulseFacts.networks),
-  'pulse.auc': pulseFacts.devAuc,
+  'pulse.tempAuc': pulseFacts.tempAuc,
+  'pulse.tempN': pulseFacts.tempN,
   'pulse.status': pulseFacts.status,
   ...(paperAward?.forPublication ? { [`award.${paperAward.forPublication}`]: `${paperAward.title} ${paperAward.year}` } : {}),
   ...(projectR1 ? { 'project.R1.years': numberWord(Number(yearOf(projectR1.end)) - Number(yearOf(projectR1.start))) } : {}),
@@ -550,7 +569,7 @@ function fillTokens(text: string, owner: string): string {
     const v = researchTokens[key];
     if (v === undefined) throw new Error(`lib/schema.ts: research project "${owner}" uses the unknown token {${key}}`);
     return v;
-  });
+  }).trim();
 }
 
 function lookup<T extends { id: string }>(list: readonly T[], kind: string, owner: string) {
@@ -569,6 +588,8 @@ export interface OutputItem {
 
 export interface ResearchEntry {
   id: string;
+  shortTitle: string;
+  context?: ResearchProject['context'];
   title: string;
   /** "2024–2026", "2024 –" (ongoing) or "2022". */
   years: string;
@@ -677,6 +698,8 @@ export const researchEntries: ResearchEntry[] = (() => {
     const entry: ResearchEntry = {
       id: rp.id,
       title: rp.title,
+      shortTitle: rp.shortTitle ?? rp.title,
+      context: rp.context,
       years: rp.end === undefined ? `${rp.start} –` : period(rp.start, rp.end),
       temporal: rp.end === undefined ? `${rp.start}/..` : rp.start === rp.end ? rp.start : `${rp.start}/${rp.end}`,
       start: rp.start,
@@ -727,7 +750,11 @@ export const researchLine = '';
 export const researchClosing = '';
 
 /** Home "Selected": the first-author journal paper, the first-author DMD 2026 proceedings paper, the co-first journal paper; newest first. */
-export const SELECTED = ['J2', 'C1', 'J4'].map(pub).sort((a, b) => Number(b.year) - Number(a.year));
+export const SELECTED = ['J2', 'C1', 'J4'].map(pub).sort((a, b) => Number(b.year) - Number(a.year)).map((paper) => {
+  const project = researchFeatured.find((e) => e.pubs.some((p) => p.id === paper.id));
+  if (!project) throw new Error(`Selected paper ${paper.id} needs a featured research project`);
+  return { ...paper, projectHref: `/research/#${project.id}` };
+});
 
 /* ---------- JSON-LD ---------- */
 
@@ -826,7 +853,7 @@ export function researchGraph(imageUrl?: string): JsonLdNode[] {
     '@id': `${abs('/research/')}#${e.id}`,
     url: `${abs('/research/')}#${e.id}`,
     name: e.title,
-    description: e.summary,
+    description: [e.summary, e.results?.status, e.context?.measurement.caption, e.context?.contribution].filter(Boolean).join(' '),
     ...(e.figure ? { image: abs(e.figure.src) } : e.results ? { image: e.results.cases.map((c) => abs(c.poster)) } : {}),
     temporalCoverage: e.temporal,
     author: { '@id': PERSON_ID },
@@ -847,7 +874,7 @@ export function researchGraph(imageUrl?: string): JsonLdNode[] {
       '@type': 'WebPage',
       '@id': pageId,
       url: abs('/research/'),
-      name: `Research · ${profile.name}`,
+      name: `Research / ${profile.name}`,
       isPartOf: { '@id': WEBSITE_ID },
       about: { '@id': PERSON_ID },
       author: { '@id': PERSON_ID },
@@ -880,7 +907,7 @@ const footerMd = [
   '',
   linkRowMd,
   '',
-  `Updated ${BUILD_DATE} · ${SITE.replace(/^https?:\/\//, '')}`,
+  `Updated ${BUILD_DATE} / ${SITE.replace(/^https?:\/\//, '')}`,
   '',
 ].join('\n');
 
@@ -888,7 +915,7 @@ const footerMd = [
 function pubCitationMd(p: Publication): string {
   const bits = [p.type === 'under-review' ? revisionLabel(p) : citationLine(p), ROLE_LABEL[p.myRole]];
   if (p.doi) bits.push(`doi:[${p.doi}](${doiUrl(p)})`);
-  return bits.join(' · ');
+  return bits.join(' / ');
 }
 
 function pubEntryMd(p: Publication): string {
@@ -904,7 +931,7 @@ function flowTableMd(): string {
 }
 
 const proofMd = (line: ProofItem[]) =>
-  line.map((i) => (i.href ? `[${i.md ?? i.text}](${abs(i.href)})` : (i.md ?? i.text))).join(' · ');
+  line.map((i) => (i.href ? `[${i.md ?? i.text}](${abs(i.href)})` : (i.md ?? i.text))).join(' / ');
 
 /** "# Hyeong Jun Lee (이형준)": the agent files' heading, the English name with the Korean one. */
 const headingMd = `# ${profile.name} (${profile.nameKo})`;
@@ -913,7 +940,7 @@ function identityMd(): string[] {
   return [
     headingMd,
     '',
-    `${profile.role} · ${profile.lab}, ${profile.university} · ${focusLine}`,
+    `${profile.role} / ${profile.lab}, ${profile.university} / ${focusLine}`,
     '',
     tagline,
     '',
@@ -937,16 +964,15 @@ export function homeMarkdown(): string {
     '',
     plateSentence,
     '',
+    `[${comparison.label}](${abs(`/research/#${comparison.id}`)})`,
+    '',
     '## What I work on',
     '',
-    ...capabilities.map((c) => {
-      const row = c.inline ? c.row.replace(c.inline.text, `[${c.inline.text}](${abs(c.inline.href)})`) : c.row;
-      return `- **[${c.name}](${abs(c.href)})**: ${row}`;
-    }),
+    ...capabilities.map((c) => `- **[${c.name}](${abs(c.href)})** — ${c.row}`),
     '',
     '## Selected',
     '',
-    ...SELECTED.map((p) => `- ${p.year} · **${p.title}** · ${(p.venueShort ?? p.venue).replace(/\s?\d{4}$/, '')} · ${ROLE_LABEL[p.myRole]}${p.doi ? ` · doi:[${p.doi}](${doiUrl(p)})` : ''}`),
+    ...SELECTED.map((p) => `- ${p.year} / **[${p.title}](${abs(p.projectHref)})** / ${(p.venueShort ?? p.venue).replace(/\s?\d{4}$/, '')} / ${ROLE_LABEL[p.myRole]}${p.doi ? ` / doi:[${p.doi}](${doiUrl(p)})` : ''}`),
     '',
     `Full record: [CV](${abs('/cv/')}).`,
     '',
@@ -963,13 +989,13 @@ function flowDemoMd(): string[] {
     '',
     `Colorbars: pressure ${flowLegends.pressureRange}, one range for CFD and PINO (ticks ${flowLegends.pressureTicks}); error PINO − CFD on a fixed symmetric scale of ${flowLegends.errorScale} (ticks ${flowLegends.errorTicks}${flowLegends.errorOver ? `, above-range band ${flowLegends.errorOver}${THIN}kPa` : ''}); near-wall speed ${flowLegends.speedRange} (ticks ${flowLegends.speedTicks}). Plate notes: error, “${flowLegends.errorNote}”; speed, “${flowLegends.speedNote}”`,
     '',
-    `The current PINO is a geometry-informed neural operator (GINO backbone) that takes the vessel surface and returns pressure and velocity at every volume node. Its loss carries a pressure-only Navier–Stokes residual at the prescribed and at counterfactual inlet flows. It was trained and evaluated by 10-fold cross-validation over ${flow.cohortN} patients; this case is predicted by the fold model that never saw it. Inference over ${flow.volumeNodes} volume nodes takes ${flow.inference} on one ${flow.gpu}; the reference CFD solve takes up to ${flow.cfdMaxMin} min on ${flow.cfdCores} CPU cores (${cfdReference.source}, an upper bound).`,
+    `The current PINO is a geometry-informed neural operator (GINO backbone) that takes the vessel surface and returns pressure and velocity at every volume node. Its loss carries a pressure-only Navier–Stokes residual at the prescribed and at counterfactual inlet flows. It was trained and evaluated by 10-fold cross-validation over ${flow.cohortN} patients; this case is predicted by the fold model that never saw it. Median inference over ${flow.volumeNodes} volume nodes takes ${flow.inference} on one ${flow.gpu}, excluding preprocessing. The reference CFD solve takes up to ${flow.cfdMaxMin} min on ${flow.cfdCores} CPU cores (${cfdReference.source}, an upper bound).`,
     '',
     `Metrics: ${flow.label}, all volume nodes of each case.`,
     '',
     flowTableMd(),
     '',
-    `A well-predicted case, not a typical one: its pressure R² ranks ${flow.rank} in the cohort.`,
+    `This case ranks ${flow.rank} in the cohort by pressure R². The linked conference paper describes an earlier model.`,
   ];
 }
 
@@ -1020,7 +1046,7 @@ const DEMO_MD: Record<NonNullable<ResearchProject['demo']>, () => string[]> = {
 function patentStatusMd(p: Patent): string {
   const status = p.status === 'registered' ? `Registered ${p.registrationDate ?? ''}`.trim() : `Pending, filed ${p.year}`;
   const number = p.registrationNo ? `${applicationLabel(p)} (reg. ${p.registrationNo})` : applicationLabel(p);
-  return `${status} · ${number}`;
+  return `${status} / ${number}`;
 }
 
 /** A project's outputs in full: paper titles with citations, patent titles with status and number, funded projects, talks. */
@@ -1029,9 +1055,9 @@ function outputsMd(e: ResearchEntry): string[] {
     ...e.pubs.map((p) => `- Paper: ${p.title}. ${pubCitationMd(p)}`),
     ...e.patents.map((p) => `- Patent: ${p.title}. ${patentStatusMd(p)}`),
     ...e.projects.map(
-      (r) => `- Funded project: ${r.title}. ${r.funder}${r.program ? `, ${r.program}` : ''} · ${period(r.start, r.end)} (${projectRole})`,
+      (r) => `- Funded project: ${r.title}. ${r.funder}${r.program ? `, ${r.program}` : ''} / ${period(r.start, r.end)} (${projectRole})`,
     ),
-    ...e.talks.map((t) => `- Talk: ${t.title}. ${t.venue}, ${t.location}, ${t.year} · ${t.format} · ${t.role === 'presenter' ? 'presenter' : 'co-author'}`),
+    ...e.talks.map((t) => `- Talk: ${t.title}. ${t.venue}, ${t.location}, ${t.year} / ${t.format} / ${t.role === 'presenter' ? 'presenter' : 'co-author'}`),
   ];
   return lines.length ? ['Outputs:', '', ...lines] : [];
 }
@@ -1055,7 +1081,10 @@ function coronaryResultsMd(results: NonNullable<ResearchProject['results']>): st
   ];
 }
 
-/** One section per research project, in page order: heading with years, the sentence, the results plate or paper figure where there is one, the outputs, and the demo blocks where there is one. */
+function visualMd(figure: ResearchVisual): string[] {
+  return [`![${figure.alt}](${abs(figure.src)})`, '', figure.caption, '', ...(figure.credit ? [figure.credit, ''] : [])];
+}
+
 function researchProjectsMd(): string[] {
   return [...researchFeatured, ...researchOther].flatMap((e, i) => {
     const outputs = outputsMd(e);
@@ -1069,7 +1098,9 @@ function researchProjectsMd(): string[] {
       e.summary,
       '',
       ...(e.results ? coronaryResultsMd(e.results) : []),
-      ...(e.figure ? [`![${e.figure.alt}](${abs(e.figure.src)})`, '', e.figure.caption, ''] : []),
+      ...(e.context ? [...visualMd(e.context.measurement), e.context.contribution, ''] : []),
+      ...(e.figure ? visualMd(e.figure) : []),
+      ...(e.context ? [`### Proposed study`, '', e.context.question, '', ...visualMd(e.context.proposal)] : []),
       ...(outputs.length ? [...outputs, ''] : []),
       ...(demo.length ? [...demo, ''] : []),
     ];
@@ -1111,20 +1142,20 @@ function cvSections(): string[] {
     '## Education {#education}',
     '',
     ...education.map(
-      (e) => `- **${e.degree}**, ${e.institution}, ${e.location} · ${period(e.start, e.end)}${e.note ? `\n  ${e.note}` : ''}`,
+      (e) => `- **${e.degree}**, ${e.institution}, ${e.location} / ${period(e.start, e.end)}${e.note ? `\n  ${e.note}` : ''}`,
     ),
     '',
     '## Appointments {#appointments}',
     '',
     ...experience.flatMap((x) => [
-      `- **${x.role}**, ${x.org}, ${x.location} · ${period(x.start, x.end)}`,
+      `- **${x.role}**, ${x.org}, ${x.location} / ${period(x.start, x.end)}`,
       ...(x.notes ?? []).map((n) => `  ${sentence(n)}`),
       ...x.bullets.map((b) => `  - ${b}`),
     ]),
     '',
     '## Publications {#publications}',
     '',
-    `${counts.journal} journal articles · ${counts.proceedings} proceedings · ${counts.underReview} under revision. † first author, * corresponding author.`,
+    `${counts.journal} journal articles / ${counts.proceedings} proceedings / ${counts.underReview} under revision. † first author, * corresponding author.`,
     '',
     ...groups.flatMap(([heading, type]) => [
       `### ${heading}`,
@@ -1157,17 +1188,17 @@ function cvSections(): string[] {
     `Role on every project: ${projectRole}.`,
     '',
     ...projects.map(
-      (r) => `- **${r.title}** · ${r.funder}${r.program ? `, ${r.program}` : ''} · ${r.grantNo} · ${period(r.start, r.end)}`,
+      (r) => `- **${r.title}** / ${r.funder}${r.program ? `, ${r.program}` : ''} / ${r.grantNo} / ${period(r.start, r.end)}`,
     ),
     '',
     '## Awards and fellowships {#awards}',
     '',
-    ...awards.map((a) => `- ${a.year} · **${a.title}**, ${a.org}${a.note ? ` (${a.note})` : ''}`),
-    ...fellowships.map((f) => `- ${normRange(f.period)} · **${f.title}**, ${f.org}`),
+    ...awards.map((a) => `- ${a.year} / **${a.title}**, ${a.org}${a.note ? ` (${a.note})` : ''}`),
+    ...fellowships.map((f) => `- ${normRange(f.period)} / **${f.title}**, ${f.org}`),
     '',
     '## Teaching {#teaching}',
     '',
-    ...teaching.map((t) => `- ${t.role}, ${t.org} · ${normRange(t.period)}`),
+    ...teaching.map((t) => `- ${t.role}, ${t.org} / ${normRange(t.period)}`),
     '',
     '## Skills {#skills}',
     '',
@@ -1186,7 +1217,7 @@ export function cvMarkdown(): string {
     '',
     `${profile.appointmentNote}`,
     '',
-    `PDF: [${abs(CV_PDF)}](${abs(CV_PDF)}) · Machine-readable: [${abs('/cv.json')}](${abs('/cv.json')})`,
+    `PDF: [${abs(CV_PDF)}](${abs(CV_PDF)}) / Machine-readable: [${abs('/cv.json')}](${abs('/cv.json')})`,
     '',
     linkRowMd,
     '',
@@ -1206,7 +1237,7 @@ export function llmsTxt(): string {
     `- Role: ${roleLine}; concurrently ${concurrentLine} (PI: ${profile.concurrent.pi}).`,
     `- Ph.D. in Mechanical Engineering, ${education[0].institution}, completed ${profile.phdCompleted}.`,
     `- Fields: ${listAnd(profile.fields)}.`,
-    ...capabilities.map((c) => `  - ${c.name}: ${c.row}`),
+    ...capabilities.map((c) => `  - [${c.name}](${abs(c.href)}) — ${c.row}`),
     `- Research projects (/research), newest first:`,
     ...researchEntries.map((e) => `  - ${e.title} (${e.years})`),
     `- Recent:`,
@@ -1232,7 +1263,7 @@ export function llmsTxt(): string {
     '',
     '## Notes for agents',
     '',
-    `- PINO metrics are the current model's (${flow.label}), not the DMD 2026 proceedings' numbers. The demo case is well predicted (pressure R² rank ${flow.rank}); cohort medians are given beside it.`,
+    `- PINO metrics describe the ${flow.label}. The linked conference paper reports an earlier model. This case ranks ${flow.rank} by pressure R².`,
     `- Fluid-bolus numbers come from ${M1.id}, ${pulseFacts.status}.`,
     `- Author roles are stated per entry (first, co-first, co-author); please keep them when citing.`,
     '',
@@ -1437,6 +1468,11 @@ export function cvJson(imageUrl?: string): Record<string, unknown> {
             }
           : undefined,
         figure: e.figure ? { ...e.figure, src: abs(e.figure.src) } : undefined,
+        context: e.context ? {
+          ...e.context,
+          measurement: { ...e.context.measurement, src: abs(e.context.measurement.src) },
+          proposal: { ...e.context.proposal, src: abs(e.context.proposal.src) },
+        } : undefined,
         url: abs(`/research/#${e.id}`),
         publications: e.pubs.map((x) => x.id),
         patents: e.patents.map((x) => x.id),

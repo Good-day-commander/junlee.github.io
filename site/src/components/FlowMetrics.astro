@@ -1,0 +1,117 @@
+---
+import { comparison, flow, plateSentence } from '@/lib/schema';
+
+interface Props { home?: boolean }
+const { home = false } = Astro.props;
+---
+
+<dl class:list={['result', { 'result--research': !home }]} id={home ? undefined : comparison.id} aria-hidden={home || undefined}>
+  <div class="result__item">
+    <dt>Reference CFD ({flow.cfdCores} CPU cores)</dt>
+    <dd><span class="result__pre">up to</span> {flow.cfdMaxMin}<span class="result__unit">{' '}min</span></dd>
+  </div>
+  <div class="result__item result__item--to">
+    <dt>Median PINO inference (one GPU)</dt>
+    <dd>{flow.inference.replace(/[^0-9.]+$/, '')}<span class="result__unit">{' '}s</span></dd>
+  </div>
+  <div class="result__item">
+    <dt>FFR by CFD</dt>
+    <dd>{flow.ffrCfd2}</dd>
+  </div>
+  <div class="result__item result__item--to">
+    <dt>FFR by PINO</dt>
+    <dd>{flow.ffrPino2}</dd>
+  </div>
+</dl>
+{home && <p class="result__description">{plateSentence}</p>}
+
+<style>
+  .result__description {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .result {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding-block: 0.4rem 0.2rem;
+  }
+  .result__item {
+    display: grid;
+    align-content: start;
+    gap: 0.3rem;
+    padding-right: var(--space-1);
+  }
+  .result__item + .result__item {
+    padding-left: var(--space-3);
+    border-left: 1px solid var(--line-soft);
+  }
+  .result__item:last-child {
+    padding-right: 0;
+  }
+  .result dt {
+    order: 2;
+    font-family: var(--font-ui);
+    font-variation-settings: 'wdth' 94;
+    font-size: 0.9rem;
+    line-height: 1.35;
+    color: var(--ink-2);
+    text-wrap: balance;
+  }
+  .result dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.9rem, 1.1rem + 2.2vw, 3rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  .result--research {
+    scroll-margin-top: var(--space-5);
+    border-top: 1px solid var(--line);
+    padding-top: 0.9rem;
+  }
+  .result--research dd {
+    font-variation-settings: 'wdth' 92;
+    font-size: clamp(2rem, 1.2rem + 2.4vw, 3.25rem);
+    color: var(--ink-2);
+  }
+  .result .result__item--to dd {
+    color: var(--ink);
+  }
+  .result__unit {
+    font-size: 0.45em;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .result__pre {
+    font-family: var(--font-ui);
+    font-size: max(0.3em, 0.8rem);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  @media (max-width: 640px) {
+    .result {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 0.9rem;
+    }
+    .result__item:nth-child(even) {
+      padding-right: 0;
+    }
+    .result .result__item:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .result--research .result__item:nth-child(n + 3) {
+      border-top: 1px solid var(--line-soft);
+      padding-top: 0.9rem;
+    }
+  }
+</style>

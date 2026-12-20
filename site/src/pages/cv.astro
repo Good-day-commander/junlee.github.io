@@ -109,7 +109,7 @@ const patentNote = nonZero([
 */
 const talkById = (id: string) => talks.find((t) => t.id === id);
 /*
-  Talk rows are one table row each (packet §6): year · title · short venue ·
+  Talk rows are one table row each (packet §6): year / title / short venue /
   format and role. The short venue is the acronym the record already carries
   ("(DMD2026)", "(ACFM)"), or the venue without its year (lib/schema.ts
   talkShortVenue, which fails the build past 14 characters); the full venue
@@ -123,7 +123,7 @@ function talkCaption(t: Talk | undefined, fallback: string): { text: string; hre
   const a = acronym(t.venue);
   const name = a ? (a.includes(t.year) ? a.replace(t.year, ` ${t.year}`) : `${a} ${t.year}`) : `${t.venue} ${t.year}`;
   /* Venue and year plus the format; the city stays in the talk row, so five captions fit one line of photos. */
-  return { text: `${name} · ${capitalize(t.format)}`, href: `#${t.id}` };
+  return { text: `${name} / ${capitalize(t.format)}`, href: `#${t.id}` };
 }
 const I3 = talkById('I3');
 const I1 = talkById('I1');
@@ -250,7 +250,7 @@ const emblemOf = (org: string) => (/Yonsei/.test(org) ? yonseiEmblem.src : /Pusa
 
     <nav class="cv-jump t-mono" aria-label="Sections">
       {/* One line of markup: a wrap falls after a dot, never before one. */}
-      {jump.map((j, i) => <>{i > 0 && <span class="cv-jump__sep">{'\u00a0· '}</span>}<a href={`#${j.id}`}>{j.label}</a></>)}
+      {jump.map((j, i) => <>{i > 0 && <span class="cv-jump__sep">{'\u00a0/ '}</span>}<a href={`#${j.id}`}>{j.label}</a></>)}
     </nav>
 
     <CvSection heading="Education" id="education" empty={!filled.education}>
@@ -298,7 +298,7 @@ const emblemOf = (org: string) => (/Yonsei/.test(org) ? yonseiEmblem.src : /Pusa
     </CvSection>
 
     <CvSection heading="Publications" id="publications" empty={!filled.publications}>
-      <p class="cv-note t-mono">{[...pubNote, '† first author', '* corresponding author'].join(' · ')}</p>
+      <p class="cv-note t-mono">{[...pubNote, '† first author', '* corresponding author'].join(' / ')}</p>
       {
         pubGroups.map(
           (g) =>
@@ -360,7 +360,7 @@ const emblemOf = (org: string) => (/Yonsei/.test(org) ? yonseiEmblem.src : /Pusa
         </div>
       </dialog>
       <p class="cv-note t-mono">
-        {talkNote.map((t, i) => <>{i > 0 && ' · '}<span class="cv-note__unit">{t.n} {t.word}</span>{t.tail}</>)}
+        {talkNote.map((t, i) => <>{i > 0 && ' / '}<span class="cv-note__unit">{t.n} {t.word}</span>{t.tail}</>)}
       </p>
       {
         talkGroups.map((g) => (
@@ -385,7 +385,7 @@ const emblemOf = (org: string) => (/Yonsei/.test(org) ? yonseiEmblem.src : /Pusa
                           <span class="talk__unit">{part}{i < all.length - 1 && ';'}</span>{' '}
                         </>
                       ))}
-                    <span class="talk__unit">· {t.role === 'presenter' ? 'presented' : 'co-author'}</span>
+                    <span class="talk__unit">/ {t.role === 'presenter' ? 'presented' : 'co-author'}</span>
                   </span>
                 </li>
               ))}
@@ -396,7 +396,7 @@ const emblemOf = (org: string) => (/Yonsei/.test(org) ? yonseiEmblem.src : /Pusa
     </CvSection>
 
     <CvSection heading="Patents" id="patents" fold empty={!filled.patents}>
-      <p class="cv-note t-mono">{patentNote.join(' · ')}</p>
+      <p class="cv-note t-mono">{patentNote.join(' / ')}</p>
       <ol class="list">
         {
           publicPatents.map((p) => (
@@ -773,7 +773,7 @@ const emblemOf = (org: string) => (/Yonsei/.test(org) ? yonseiEmblem.src : /Pusa
     text-wrap: pretty;
   }
   /* The place (institution, city) is its own line under the title, never run on after it. */
-  /* The grant number under the funder line (a wrapped " · number" used to open a line with the separator). */
+  /* The grant number under the funder line (a wrapped " / number" used to open a line with the separator). */
   .row__grant {
     display: block;
     margin-top: 0.1rem;
@@ -863,11 +863,11 @@ const emblemOf = (org: string) => (/Yonsei/.test(org) ? yonseiEmblem.src : /Pusa
     color: var(--ink-2);
     text-align: right;
   }
-  /* A format ("Short oral & poster") or the role with its separator ("· presented") never breaks inside itself. */
+  /* A format ("Short oral & poster") or the role with its separator ("/ presented") never breaks inside itself. */
   .talk__unit {
     white-space: nowrap;
   }
-  /* Patents: one row each (packet §6): id · title · status · number */
+  /* Patents: one row each (packet §6): id / title / status / number */
   .patent {
     display: grid;
     grid-template-columns: 2.5rem minmax(0, 1fr) auto;

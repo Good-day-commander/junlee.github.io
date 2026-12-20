@@ -17,11 +17,11 @@ export interface Props {
 const { id, caption, head, rows, label } = Astro.props;
 
 /*
-  A value that pairs two readings ("CFD 0.830 · PINO 0.824") is split at its
-  middle dot into unbreakable segments, so on a phone it may break between
+  A value that pairs two readings ("CFD 0.830 / PINO 0.824") is split at its
+  slash into unbreakable segments, so on a phone it may break between
   the readings but never inside one.
 */
-const segments = (v: string) => v.split(' · ');
+const segments = (v: string) => v.split(' / ');
 /* Short column labels for the stacked phone layout ("Cohort median, n = 85" -> "Cohort median"). */
 const shortHead = head.map((h) => h.split(',')[0]);
 ---
@@ -42,7 +42,7 @@ const shortHead = head.map((h) => h.split(',')[0]);
                 <td data-label={shortHead[j + 1]}>
                   {segments(v).map((seg, i, all) => (
                     <>
-                      <span class="metrics__seg">{i < all.length - 1 ? `${seg} ·` : seg}</span>
+                      <span class="metrics__seg">{i < all.length - 1 ? `${seg} /` : seg}</span>
                       {i < all.length - 1 && ' '}
                     </>
                   ))}

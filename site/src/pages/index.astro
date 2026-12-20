@@ -1,15 +1,7 @@
 ---
 /*
-  Home, a Read surface (contract revision 2): identity first, then one
-  live plate with its result sentence, then one closed Updates row
-  (the plate moved above it on 2026-11-12), then four rows
-  on what I work on (by capability, not organ), three selected papers,
-  and the shared footer without its link row (the identity block carries
-  LinkedIn, Google Scholar and ORCID once; round 3b). Each home link has
-  its own target. The counts line moved into the identity block's proof
-  lines (revision 2a). Two screens at 1440 x 900; 250 visible words in
-  <main> at most (the build's budget gate checks it; a closed <details>
-  counts only its <summary>).
+  Home presents the identity, live vessel, record, Work, Selected and Updates.
+  Paper titles lead to the research, DOIs to the published articles.
 
   Every fact comes from content.ts or the data manifests through
   lib/schema.ts, the same module that writes /index.md and /llms.txt, so the
@@ -21,7 +13,7 @@ import Updates from '@/components/home/Updates.astro';
 import Plate from '@/components/home/Plate.astro';
 import RoleMark from '@/components/RoleMark.astro';
 import { profile } from '@/data/content';
-import { SELECTED, capabilities, listAnd, counts } from '@/lib/schema';
+import { SELECTED, capabilities, counts } from '@/lib/schema';
 
 /* The record as four counts, each from content.ts through lib/schema.ts. */
 const record = [
@@ -32,7 +24,7 @@ const record = [
 ] as const;
 
 const title = `${profile.role}, ${profile.university}`;
-const description = `${profile.name}, ${profile.role.toLowerCase()} at ${profile.university}: ${listAnd(profile.fields)}.`;
+const description = `${profile.name}, ${profile.role.toLowerCase()} at ${profile.university}. ${profile.tagline}`;
 
 /* "Computer Methods and Programs in Biomedicine" → "CMPB"; a venue ending in "(DMD2026)" → "DMD" (the year has its own column). */
 const shortVenue = (venue: string) =>
@@ -63,21 +55,12 @@ const shortVenue = (venue: string) =>
     <h2 id="work-heading" class="home-sec__heading" data-fade>Work</h2>
     <ul class="caps">
       {
-        capabilities.map((c) => {
-          /* The capability name is the row's one link; each row has its own target. */
-          const [before, after] = c.inline ? c.row.split(c.inline.text) : [c.row, undefined];
-          return (
-            <li class="caps__row" data-fade>
-              <p class="caps__name">
-                <a href={c.href}>{c.name}</a>
-              </p>
-              <p class="caps__row-text">
-                {before}
-                {c.inline && after !== undefined && <><a href={c.inline.href}>{c.inline.text}</a>{after}</>}
-              </p>
-            </li>
-          );
-        })
+        capabilities.map((c) => (
+          <li class="caps__row" data-fade>
+            <p class="caps__name"><a href={c.href}>{c.name}</a></p>
+            <p class="caps__row-text">{c.row}</p>
+          </li>
+        ))
       }
     </ul>
   </section>
@@ -89,7 +72,7 @@ const shortVenue = (venue: string) =>
         SELECTED.map((p) => (
           <li class="sel__row" data-fade>
             <span class="sel__year t-mono">{p.year}</span>
-            <p class="sel__title">{p.title}</p>
+            <a class="sel__title" href={p.projectHref}>{p.title}</a>
             <span class="sel__meta">
               <span class="sel__venue t-mono">{shortVenue(p.venueShort ?? p.venue)}</span>
               <RoleMark role={p.myRole} />
@@ -164,7 +147,7 @@ const shortVenue = (venue: string) =>
   /* Capability rows: the name (the row's link), one clause; rows, not frames. */
   .caps__row {
     display: grid;
-    grid-template-columns: var(--width-label) minmax(0, 1fr);
+    grid-template-columns: 12.5rem minmax(0, 1fr);
     gap: 0.25rem var(--space-3);
     align-items: baseline;
     padding-block: 0.75rem;
@@ -177,10 +160,12 @@ const shortVenue = (venue: string) =>
     line-height: 1.35;
     letter-spacing: -0.005em;
   }
+  .sel__title,
   .caps__name a {
     color: var(--ink);
     text-decoration-color: var(--line);
   }
+  .sel__title:hover,
   .caps__name a:hover {
     text-decoration-color: var(--signal);
   }
@@ -190,14 +175,6 @@ const shortVenue = (venue: string) =>
     line-height: 1.5;
     color: var(--ink-2);
     text-wrap: pretty;
-  }
-  .caps__row-text a {
-    color: var(--ink);
-    text-decoration-color: var(--line);
-    white-space: nowrap;
-  }
-  .caps__row-text a:hover {
-    text-decoration-color: var(--signal);
   }
 
   /*
@@ -217,6 +194,8 @@ const shortVenue = (venue: string) =>
     color: var(--ink-2);
   }
   .sel__title {
+    justify-self: start;
+    text-underline-offset: 0.18em;
     font-family: var(--font-display);
     font-weight: 500;
     font-size: 1rem;
@@ -256,9 +235,8 @@ const shortVenue = (venue: string) =>
     display: none;
   }
   /*
-    Phones: the Work rows go (their four names are the fields line two screens up, and the nav's Research
-    carries the sentences); Selected keeps its DOI as the word "DOI" so each paper still has its link. The
-    HTML keeps everything.
+    Phones link to Research through the nav and the plate comparison.
+    Selected keeps the titles and shortens each DOI to its label.
   */
   @media (max-width: 640px) {
     .home-sec--work {

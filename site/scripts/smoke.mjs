@@ -337,6 +337,9 @@ async function checkLayer(page, where, spec, vp) {
         const shown = (sel) => [...document.querySelectorAll(sel)].filter((el) => el.checkVisibility()).length;
         const all = (sel) => document.querySelectorAll(sel).length;
         return {
+          compare: shown('.home-plate__compare[href^="/research/#"]'),
+          titles: shown('.sel__title[href^="/research/#"]'),
+          papers: all('.sel__row'),
           names: shown('.caps__name a'),
           texts: shown('.caps__row-text'),
           rows: all('.caps__row-text'),
@@ -347,6 +350,8 @@ async function checkLayer(page, where, spec, vp) {
           venues: shown('.sel__venue'),
         };
       });
+      record('projects', where, s.titles === s.papers && s.papers === s.doiAll && s.compare === Number(phone),
+        `${s.titles}/${s.papers} titles link to research, ${s.compare} direct comparison links visible`);
       /* Phones: the whole Work section is hidden and each Selected DOI shows as the word "DOI"; wider: everything shows. */
       const ok =
         s.rows > 0 &&
@@ -366,9 +371,16 @@ async function checkLayer(page, where, spec, vp) {
     }
     if (spec.layer === 'research') {
       const s = await page.evaluate(() => {
+        const jump = document.querySelector('.r-jump');
+        const links = [...jump.querySelectorAll('a')];
+        const projects = [...document.querySelectorAll('article.project:not(.project--compact)')];
+        const fits = jump.checkVisibility() && jump.scrollWidth <= jump.clientWidth;
         /* The projects folded into the closed "Other projects" row are not on screen; the layer is checked on the ones that are. */
         const lines = [...document.querySelectorAll('.project__outputs')].filter((p) => p.querySelector('.project__outputs-rest') && !p.closest('details:not([open])'));
         return {
+          linked: links.filter((link, i) => link.checkVisibility() && link.hash === '#' + projects[i]?.id).length,
+          projects: projects.length,
+          fits,
           multi: lines.length,
           buttons: lines.filter((p) => p.querySelector('.project__more')?.checkVisibility()).length,
           rests: lines.filter((p) => p.querySelector('.project__outputs-rest').checkVisibility()).length,
@@ -377,6 +389,8 @@ async function checkLayer(page, where, spec, vp) {
           ),
         };
       });
+      record('jump', where, s.fits && s.projects > 0 && s.linked === s.projects,
+        `${s.linked}/${s.projects} projects linked in order, fits without horizontal scrolling: ${s.fits}`);
       if (!phone) {
         const ok = s.multi > 0 && s.buttons === 0 && s.rests === s.multi;
         record('layer', where, ok, `${s.multi} outputs lines with more than one item: ${s.buttons} +N controls shown, ${s.rests} lines whole`);
@@ -781,6 +795,18 @@ async function checkPage(context, base, spec, vp) {
     if (spec.study) {
       await checkStudy(page, where);
       if (vp.width > PHONE_MAX) await checkOrder(page, where);
+    }
+
+    if (spec.layer === 'research') {
+      const proposal = page.locator('#viscosity .proposed-study');
+      const closed = (await proposal.getAttribute('open')) === null;
+      await proposal.locator('summary').click();
+      const figures = await page.evaluate(async () => {
+        const images = [...document.querySelectorAll('#viscosity .paper-figure img')];
+        await Promise.all(images.map((img) => img.decode()));
+        return images.filter((img) => img.checkVisibility() && img.naturalWidth > 0).length;
+      });
+      record('viscosity', where, closed && figures === 3, `${figures} figures visible after opening the proposed study`);
     }
 
     // Walk the page so every client:visible island hydrates before errors are read.

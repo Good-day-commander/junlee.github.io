@@ -41,13 +41,13 @@ export function doiUrl(p: Publication): string | undefined {
   return p.doi ? `https://doi.org/${p.doi}` : undefined;
 }
 
-/** "Computer Methods and Programs in Biomedicine · 265, 108740 · 2025" */
+/** "Computer Methods and Programs in Biomedicine / 265, 108740 / 2025" */
 export function citationLine(p: Publication, { shortVenue = false } = {}): string {
   const parts: string[] = [shortVenue && p.venueShort ? p.venueShort : p.venue];
   const where = [p.volume, p.article ?? p.pages].filter(Boolean).join(', ');
   if (where) parts.push(where);
   if (p.year) parts.push(p.year);
-  return parts.join(' · ');
+  return parts.join(' / ');
 }
 
 /** First- or co-first-authored work. */

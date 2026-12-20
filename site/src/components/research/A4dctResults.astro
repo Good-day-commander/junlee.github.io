@@ -90,7 +90,7 @@ const phases = `${formatInt(results.phaseCount)}-phase mean Pd/Pa`;
               </g>
             ))}
           </svg>
-          <p class="study__axis">{phases}; invasive FFR as reference</p>
+          <p class="study__axis">{phases} against invasive FFR</p>
         </div>
         <div class="study__cases">
           {results.cases.map((c, index) => (
@@ -123,12 +123,12 @@ const phases = `${formatInt(results.phaseCount)}-phase mean Pd/Pa`;
       </div>
     </div>
   </Frame>
-  <figcaption class="study__caption">The {numberWord(results.cases.length)} cases are ordered by calcium score. {results.status}</figcaption>
+  <figcaption class="study__caption">The {numberWord(results.cases.length)} cases are ordered by calcium score. The chart shows the mean pressure ratio across {numberWord(results.phaseCount)} phases.</figcaption>
   <noscript>
     <MetricsTable
       id="a4dct-values"
       label="A⁺4DCT comparison, case by case"
-      caption={`${phases} without and with angio enhancement; invasive FFR is the reference.`}
+      caption={`${phases} without and with angio enhancement. Invasive FFR is the reference.`}
       head={['Calcium score', ...legend]}
       rows={results.cases.map((c) => [calciumScore(c.calcium), formatDecimal(c.beforeFfr, 3), formatDecimal(c.afterFfr, 3), formatDecimal(c.clinicalFfr, 3)])}
     />

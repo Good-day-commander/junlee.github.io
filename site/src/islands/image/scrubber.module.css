@@ -7,7 +7,7 @@
   ghost rectangle so the three islands read as one instrument.
 
   Layout
-    compact  [ plate ] [ rail ] [ readout · legend ]
+    compact  [ plate ] [ rail ] [ readout / legend ]
     full     [ plate ] [ rail ]   |   [ readout, note, toggle, legend, play ]
              (stacked under 960px)
 */
@@ -196,7 +196,7 @@
   outline-offset: var(--ring-offset);
 }
 
-/* Readout: "Phase k / 9 · acquired | synthesized" */
+/* Readout: "Phase k / 9 / acquired | synthesized" */
 .readout {
   margin: 0;
   font-family: var(--font-mono);

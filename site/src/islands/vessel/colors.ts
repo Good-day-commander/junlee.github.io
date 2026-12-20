@@ -205,8 +205,8 @@ export function legendFor(field: ViewerField, source: PinoManifest | { ranges: L
     return {
       field,
       colormap: 'diverging',
-      name: 'error · PINO − CFD',
-      joiner: ' · ',
+      name: 'error / PINO − CFD',
+      joiner: ' / ',
       unit: `${scale}${THIN}kPa`,
       ticks,
       overFraction: over,

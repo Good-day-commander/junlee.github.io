@@ -62,7 +62,7 @@ export interface SpectrogramDevelopProps {
   what?: ReactNode;
   result?: ReactNode;
   consequence?: ReactNode;
-  /** Short frame label in the top-left corner; defaults to "PPG · STFT". */
+  /** Short frame label in the top-left corner; defaults to "PPG / STFT". */
   label?: string;
   /** Inside a host Frame: no border and no top-left label of its own (the host carries them). */
   bare?: boolean;
@@ -308,7 +308,7 @@ function SpectrogramCore({
   const fTicks = useMemo(() => (ax ? frequencyTicks(ax, 5) : []), [ax]);
   const tTicks = useMemo(() => (ax ? timeTicks(ax, 6) : []), [ax]);
 
-  const frameLabel = label ?? `PPG · ${variant.toUpperCase()}`;
+  const frameLabel = label ?? `PPG / ${variant.toUpperCase()}`;
   const hasStack = Boolean(what || result || consequence);
   const stageAspect = aspect ?? (develop ? '16 / 9' : '16 / 6');
 
