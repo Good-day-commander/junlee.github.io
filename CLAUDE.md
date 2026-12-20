@@ -2,7 +2,7 @@
 
 Personal research site of Hyeong Jun Lee. Astro static site in `site/`, deployed to GitHub Pages.
 Read `PRODUCT.md`, `DESIGN.md` and `.impeccable/surfaces/site-src-pages-index-astro.md` (Revisions 2, 2a, 2b) before changing anything visible.
-Where those files and this one disagree, this file wins. This file describes the site as shipped on 2026-12-10.
+Where those files and this one disagree, this file wins. The copy and navigation guidance was updated on 2026-12-20.
 DESIGN.md still records a 240-word budget, a 1280px container, a quiet plate without drift, the Updates row above
 the plate, the name as the first screen's largest line, film plates in both schemes and a footer without the large
 address; all of these are superseded.
@@ -23,14 +23,14 @@ The owner writes in Korean; the site stays English. Recipes for routine edits ar
 
 - `site/src/data/content.ts` is the single source of truth, derived from the owner's CV (current copy: 2026-11-20). The CV wins over older site copy.
 - Never type a number, count, date, DOI or name in a component, page or twin. Import it from content.ts and format it with `src/lib/format.ts`; shared lines come from `src/lib/schema.ts`.
-- `profile.email` is the only public address. `profile.tagline` is the owner's one sentence, chosen 2026-11-12 (swap it in one edit; do not rewrite it unasked). `profile.nameKo` is the Korean name shown beside the English one in the lead (and in the agent files' headings); its glyphs ship as a Pretendard subset (recipe in MAINTENANCE.md). `profile.fields` holds the four fields in display order. `cfdReference` holds the CFD bound (up to 35 min on 64 CPU cores); `public/data/pino/manifest.json` mirrors it and schema.ts fails the build if they drift.
+- `profile.email` is the only public address. `profile.tagline` is the owner's one sentence, chosen 2026-12-20 (change it only when the owner asks). `profile.nameKo` is the Korean name shown beside the English one in the lead (and in the agent files' headings); its glyphs ship as a Pretendard subset (recipe in MAINTENANCE.md). `profile.fields` holds the four fields in display order. `cfdReference` holds the CFD bound (up to 35 min on 64 CPU cores); `public/data/pino/manifest.json` mirrors it and schema.ts fails the build if they drift.
 - Everything exported from content.ts ships in the JS bundle: export only public fields. Maintainer notes go in comments.
 - Never export or render the phone number, the referee section, or anything patient-identifiable.
 
 ## Copy rules
 
 - Full sentences. No telegraphic clauses, no fragments, no label stacks.
-- First person, present tense, plain. English only.
+- Write in plain English. Use the present tense for ongoing work and the past tense for completed studies. Use commas, slashes or spacing to separate items.
 - No marketing adjectives. No "consequence" sentences (what this means, why it matters). No decorative sentences.
 - Organ-agnostic framing: computational hemodynamics, physics-informed AI, wearable biosignals, medical devices. Never frame him as a coronary or CT researcher; coronary appears only where a coronary result is named.
 - Author-role honesty: J2 first, J4 co-first, C1 first, J1/J3/C2 co-author, M1 first author under revision. Never present co-authored work as led. Registered vs pending and presenter vs co-author stay explicit.
@@ -42,8 +42,9 @@ The owner writes in Korean; the site stays English. Recipes for routine edits ar
 - The identity block leads with `profile.tagline` as the first screen's statement, in the display face; the name is the h1 but sits small above it, with the Korean name beside it. The role line follows with the Yonsei emblem, then the fields and the link row.
 - Under the home plate the result is four figures, CFD then PINO for time and for FFR (`flow` in `schema.ts`): the CFD values in tertiary ink, the PINO values in full ink. `plateSentence` says the same thing and stays in the HTML, visually hidden, for screen readers and agents; the figures are `aria-hidden`. Nowhere else on home states the result.
 - The record strip prints four counts from `counts` in `schema.ts` (journal articles, conference talks, patents with the registered number, awards). Never type a count.
-- Parallel lines say one kind of thing in one shape. The four home Work rows (`capabilities`) are one qualitative first-person sentence each on what he does in the field: no numbers, no results, no project or patent lists.
-- A research summary says who did the work: "I" where he led, "We" where the paper is co-authored. Do not write a role you cannot source; ask the owner.
+- Give each home Work row a concrete example. A question, observation or specific contribution can open a row. Keep the rows short and leave metrics to the research pages.
+- Lead a research summary with the question, observation or finding the reader should notice. Use "I" for a documented contribution and "we" for shared work. State author roles in the outputs. Keep exploratory findings and proposed studies distinct from validated results.
+- Paper titles under Selected open their research projects. DOI links open the papers. On phones the home plate links directly to the CFD and PINO comparison.
 - Fixed labels: PINO metrics read "current model, 85 cases, 10-fold CV", always. Manuscript status reads "manuscript under revision (EAAI)", printed once per entry (on /research it sits in the outputs line).
 - Never state a speed-up above "about 1,000x", never convert the CFD bound to hours, never extrapolate it to fewer cores.
 - Never fabricate testimonials, press, citation counts or download numbers.
@@ -55,11 +56,12 @@ The owner writes in Korean; the site stays English. Recipes for routine edits ar
 - One centred fluid column: `--width-frame: clamp(50rem, 76vw, 78rem)`; the CV uses `--width-record: clamp(60rem, 80vw, 82rem)` (`src/styles/tokens.css`).
 - Every block (nav, identity, plates, rows, tables, footer) spans that column edge to edge.
 - Plates are 2:1; the home plate is a 5:2 strip from 900px up so the plate and its figures stay in the first screen; both go 3:4 portrait on narrow screens. The home portrait (`profile-home.jpg`, a 4:5 head-and-shoulders crop, 12rem wide) sits on the right of the identity block; JSON-LD and cv.json use the same file. The CV carries no photo (owner, 2026-12-10).
-- On /research at 900px and wider a featured project sets its title on the left of the column and its sentence and outputs on the right, so a line of prose stays near 70 characters; the demo, plate or figure below spans the whole column.
+- On /research at 900px and wider a featured project sets its title on the left of the column and its summary and outputs on the right, so a line of prose stays near 70 characters; the demo, plate or figure below spans the whole column.
 - Phones (640px and under) are a disclosure layer, never a different site: the home Work rows are hidden (the fields line and the nav's Research carry them), Selected prints its DOI as the word "DOI", a research outputs line shows its first item and a caret that reveals the rest, the CV folds Talks, Patents, Funded projects, Awards, Teaching and Skills behind their headings (open on desktop, inert there) under a jump row of section links, and prose steps down one size. The server HTML keeps every word; `scripts/smoke.mjs` checks the layer at 390 and its absence at 1440.
-- Research demos: each Method and metrics row ships closed at every width and is a real control everywhere. There is no citation line (the outputs line links the CV); PINO prints the same four result figures as home above its plates and keeps its Pd/Pa curve in view under the viewer. A jump row of the featured projects sits under the h1 on phones only.
+- Research demos: each Method and metrics row ships closed at every width and is a real control everywhere. There is no citation line (the outputs line links the CV); PINO prints the same four result figures as home above its plates and keeps its Pd/Pa curve in view under the viewer. Short project links wrap below the h1 at all widths.
 - A paper figure on /research is an image on the page ground with a hairline, never a plate; the page shows a display WebP and "View full figure" opens the original.
 - A figure must show what went in, what came out and how well, readable at a glance by a professor outside the field (owner, 2026-12-09). A paper's workflow diagram or a slide pasted as is does not pass. The viscosity and gray-zone FFR projects therefore carry plots drawn for the site, measured against predicted, as theme-aware SVG (recipe and data sources in MAINTENANCE.md).
+- For the blood viscosity project, BESCO 2026 slide 14 shows measured curves. Keep the slide 31 concept behind the follow-up question and credit its sources. The rendering still uses the fixed viscosity.
 - The A⁺4DCT plate shows nine cases ordered by calcium score, without the deck's baked captions; under the light scheme each cycle plays on a white panel (`-light.mp4`).
 - Theme follows the system: light box by default, film under `prefers-color-scheme: dark`. A plate is film under the dark scheme and a drafting sheet under the light one: a pale blue-grey ground, a navy hairline and navy ink, set once on `.plate` in `tokens.css`; a viewer plate (`plate--grid`) also carries a measured grid. No toggle, no per-page surface switch. Components read semantic aliases only (`--bg`, `--ink`, `--line` and their tiers).
 - Keep dark and light consistent: same ink family, same red; on film secondary ink at least 0.80 L and mono at least 13px; AA contrast in both.
@@ -72,7 +74,7 @@ The owner writes in Korean; the site stays English. Recipes for routine edits ar
 
 - Nav on every page: name, Research, CV, Email (the one primary action, `mailto:` from `profile.email`).
 - Footer: the one-line statement, then `profile.email` as a large display-face link across the column, then the link row: LinkedIn, Google Scholar, ORCID only, minus whatever the last viewport already shows (`omit`, `links: false`).
-- An action word appears once per viewport, a link target once per page. The CV PDF is linked from the /cv/ action bar, llms.txt, cv.md and cv.json.
+- Keep actions distinct within a viewport. Work and Selected can lead to the same project from different contexts. The CV PDF is linked from the /cv/ action bar, llms.txt, cv.md and cv.json.
 
 ## Agent layer
 
@@ -108,7 +110,7 @@ Run from `site/` (pnpm; Node 20.3 or newer):
 
 ## The owner has rejected these; do not reintroduce them
 
-- Mono readout lines in human copy (corner readouts, `key value · key value` strings in place of a sentence).
+- Mono readout lines in human copy (corner readouts, `key value / key value` strings in place of a sentence).
 - Fragments and telegraphic clauses.
 - Identifiers in visible text (case ids, file names, internal codes).
 - Decorative or "consequence" sentences.

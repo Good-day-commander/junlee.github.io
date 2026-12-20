@@ -209,6 +209,15 @@ export type ResearchVisual = {
   readonly height: number;
   readonly alt: string;
   readonly caption: string;
+  readonly credit?: string;
+};
+
+/** An observation that motivated the paper and a proposed follow-up, separate from its results. */
+export type StudyContext = {
+  measurement: ResearchVisual;
+  contribution: string;
+  question: string;
+  proposal: ResearchVisual;
 };
 
 /**
@@ -221,13 +230,13 @@ export type ResearchVisual = {
   lib/schema.ts fills them and throws on an unknown token, so no number is
   typed here twice.
   A title is a noun phrase with no status label ("(ongoing)", "(published)"):
-  the years and the outputs line carry the status. A project shows one
-  visual at most, chosen in this order: its live demo, its results plate
-  (`results`) or a paper figure (`figure`).
+  the years and the outputs line carry the status.
 */
 export type ResearchProject = {
   id: string;
   title: string;
+  shortTitle?: string;
+  context?: StudyContext;
   start: string;
   end?: string;
   summary: string;
@@ -296,8 +305,8 @@ export const profile: Profile = {
   phdCompleted: "Aug. 2026",
   appointmentNote:
     "Technical Research Personnel (alternative military service, through Aug. 2027), Engineering Research Institute, Yonsei University",
-  // Chosen by the owner on 2026-11-12: the 2026-10-16 sentence without its trailing list of methods (the fields line above carries them).
-  tagline: "I turn clinical questions into engineering problems and bring back answers clinicians can act on.",
+  // Chosen by the owner on 2026-12-20.
+  tagline: "I build computational models and medical devices to solve clinical problems.",
   fields: ["computational hemodynamics", "physics-informed AI", "wearable biosignals", "medical devices"],
 };
 
@@ -346,7 +355,7 @@ export const experience: Experience[] = [
     notes: [`Appointment: ${profile.appointmentNote}`],
     bullets: [
       "Physics-informed neural operators for real-time, patient-specific prediction of coronary flow fields (journal manuscript in preparation).",
-      "Wearable PPG biomarkers: deep-learning ensemble that predicts fluid-bolus needs from smartwatch PPG spectrograms [M1]; blood pressure, viscosity and hydration estimation.",
+      "A deep learning ensemble predicts IV fluid bolus administration from smartwatch PPG spectrograms [M1]. Other wearable models estimate blood pressure, viscosity and hydration.",
       "Dynamic 4D CT-FFR and 4D flow-based coronary risk assessment in government-funded projects (KHIDI, NRF).",
     ],
   },
@@ -907,7 +916,7 @@ function phaseCase(calcium: number, clinicalFfr: number, beforeFfr: number, afte
 
 export const a4dctResults: CoronaryResults = {
   phaseCount: 10,
-  status: "Unpublished exploratory results; independent validation pending.",
+  status: "These exploratory results are unpublished and await independent validation.",
   cases: [
     phaseCase(99.5, 0.87, 0.86, 0.89),
     phaseCase(253, 0.70, 0.77, 0.78),
@@ -921,19 +930,38 @@ export const a4dctResults: CoronaryResults = {
   ],
 };
 
-/*
-  The research projects, in the order /research prints them (start year,
-  newest first; within a year the demo projects first). Copy agreed with the
-  owner on 2026-10-19: "project by project, by what I actually did", not the
-  home's four fields.
-*/
+// Reading the Pulse Wave, BESCO 2026, slides 14 and 31. The simulation used a fixed viscosity.
+const fixedViscosity = "3.5 cP";
+const viscosityContext: StudyContext = {
+  measurement: {
+    src: "/media/besco/viscosity-measurements.webp",
+    width: 2400,
+    height: 1053,
+    alt: "Blood viscosity curves measured across shear rates. The dashed line marks the fixed value used in the simulation. Each dot on the right represents one adult.",
+    caption: `At a shear rate of 150 s⁻¹, 77 of 78 adults in our study had blood viscosity above ${fixedViscosity}. The median was 4.3 cP.`,
+    credit: `${profile.name}, Reading the Pulse Wave, BESCO 2026, slide 14.`,
+  },
+  contribution: "I designed a model that uses pulse signals from a smart ring and biometric data to estimate each person’s viscosity curve.",
+  question: "How would the predicted flow change if we used the patient’s own viscosity curve?",
+  proposal: {
+    src: "/media/besco/proposed-flow-study.webp",
+    width: 2400,
+    height: 1062,
+    alt: "Proposed study linking a smart ring pulse recording to a viscosity curve and a coronary flow simulation.",
+    caption: `The proposed study would use each patient’s estimated curve. The simulation shown here still uses a fixed viscosity of ${fixedViscosity}.`,
+    credit: `${profile.name}, BESCO 2026, slide 31. Ring image from eMedi Healthcare (VITAL RING). Coronary rendering from Han, Kim, Lee et al., CMPB 2026.`,
+  },
+};
+
+// Projects are sorted by start year in schema.ts, then by demo and source order.
 export const researchProjects: ResearchProject[] = [
   {
     id: "a4dct",
+    shortTitle: "A⁺4DCT",
     title: "A⁺4DCT: angio-enhanced dynamic CT",
     start: "2026",
     summary:
-      "The project combines angiography-informed lumen correction with single-phase CT reconstruction for dynamic coronary flow assessment.",
+      "In {a4dct.closer} of {a4dct.total} exploratory cases, correcting the vessel outline using angiography brought the mean pressure ratio closer to invasive fractional flow reserve (FFR). {a4dct.remainder}",
     results: a4dctResults,
   },
   {
@@ -947,10 +975,11 @@ export const researchProjects: ResearchProject[] = [
   },
   {
     id: "pino",
+    shortTitle: "Neural operator",
     title: "Neural operator for patient-specific coronary flow",
     start: "2024",
     summary:
-      "I train a physics-informed neural operator on CFD so that it returns a vessel's pressure and velocity field in {pino.inference}. The CFD run takes up to {cfd.minutes} minutes.",
+      "I trained a neural operator to predict pressure and velocity from vessel shape. The artery shown here was left out of training.",
     pubs: ["C1"],
     patents: ["P3"],
     talks: ["I1", "I3", "D8"],
@@ -958,11 +987,12 @@ export const researchProjects: ResearchProject[] = [
   },
   {
     id: "ct4d",
+    shortTitle: "4D CT",
     title: "Diffusion-synthesized 4D CT for FFR",
     start: "2024",
     end: "2027",
     summary:
-      "We synthesize a full cardiac cycle from two CT phases and solve the flow in every phase. The FFR across the cycle reaches {image.ffrAccuracy} accuracy against invasive FFR.",
+      "Only {image.acquired} of these {image.phases} phases came from CT. A diffusion model generated the other {image.synthesized}. I used CFD to track how FFR changed over one heartbeat.",
     pubs: ["J1", "C2"],
     patents: ["P4", "P5", "P8"],
     projects: ["R2"],
@@ -971,10 +1001,11 @@ export const researchProjects: ResearchProject[] = [
   },
   {
     id: "bolus",
+    shortTitle: "Fluid bolus",
     title: "Fluid-bolus prediction from smartwatch PPG",
     start: "2024",
     summary:
-      "I predict from smartwatch PPG whether an emergency patient will need an intravenous fluid bolus within 24 hours of arrival (AUC {pulse.auc}).",
+      "Can a smartwatch pulse signal predict who will receive an IV fluid bolus within 24 hours of arrival in the emergency department? The model achieved an AUC of {pulse.tempAuc} in a later cohort of {pulse.tempN} patients at the same hospital.",
     pubs: ["M1"],
     demo: "pulse",
   },
@@ -988,18 +1019,20 @@ export const researchProjects: ResearchProject[] = [
   },
   {
     id: "viscosity",
+    shortTitle: "Blood viscosity",
     title: "Blood viscosity from wearable PPG",
     start: "2023",
     end: "2025",
     summary:
-      "I estimate non-Newtonian blood viscosity from wearable PPG and biometrics with a physics-informed model.",
+      `The shape of the artery in our simulation came from a patient’s CT scan. For blood viscosity, we assumed a fixed value of ${fixedViscosity}.`,
+    context: viscosityContext,
     figure: {
       src: "/media/papers/extracted/viscosity-parity.svg",
       full: "/media/papers/extracted/viscosity-parity.svg",
       width: 1600,
       height: 800,
-      alt: "Estimated against measured blood viscosity for 78 patients on logarithmic axes, with the points lying along the diagonal.",
-      caption: "Each dot is one viscosity measurement from one of 78 patients, set against the value the model estimates from that patient's PPG.",
+      alt: "Estimated and measured blood viscosity on logarithmic axes. The diagonal marks perfect agreement.",
+      caption: "Each dot pairs a laboratory measurement with the model’s estimate for the same person at the same shear rate.",
     },
     pubs: ["J2"],
     patents: ["P6", "P7", "P11", "P12"],
@@ -1042,18 +1075,19 @@ export const researchProjects: ResearchProject[] = [
   },
   {
     id: "gray-zone",
+    shortTitle: "Gray-zone FFR",
     title: "FFR prediction in the gray zone",
     start: "2020",
     end: "2022",
     summary:
-      "We predict FFR near the diagnostic threshold from CT flow features and patient biometrics.",
+      "We tested eight algorithms for predicting FFR. A random forest performed best before tuning. After tuning, a multilayer perceptron was the most accurate in the gray zone.",
     figure: {
       src: "/media/papers/extracted/ffr-parity.svg",
       full: "/media/papers/extracted/ffr-parity.svg",
       width: 1600,
       height: 800,
       alt: "Predicted against invasive FFR for the test patients, with the points lying along the diagonal through the shaded gray zone.",
-      caption: "Each dot is one test patient, with the FFR measured by pressure wire set against the FFR we predict, and the shaded band is the gray zone.",
+      caption: "Each dot compares a patient’s predicted FFR with the pressure wire measurement. The shaded band marks the gray zone.",
     },
     pubs: ["J4"],
     patents: ["P2", "P16"],
@@ -1078,11 +1112,12 @@ export const researchProjects: ResearchProject[] = [
   },
   {
     id: "tricuspid",
+    shortTitle: "Tricuspid valve",
     title: "Tricuspid regurgitation membrane device",
     start: "2020",
     end: "2025",
     summary:
-      "We use CFD to design the membrane of a patient-specific tricuspid implant.",
+      "In our simulations, larger membranes reduced backflow but also increased flow disturbances associated with leaflet thickening.",
     figure: {
       src: "/media/papers/extracted/tricuspid-000.webp",
       full: "/media/papers/extracted/tricuspid-000.png",

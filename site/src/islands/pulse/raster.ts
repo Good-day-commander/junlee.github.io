@@ -3,7 +3,7 @@
   top row = highest frequency) plus the axis geometry needed to place it.
 
   Frequency rows are cells: a linear grid has cells f ± df/2, a log grid
-  (the CWT, equal steps in log f) has cells f·r^±1/2. The visible domain is
+  (the CWT, equal steps in log f) has cells f×r^±1/2. The visible domain is
   the crop intersected with the outer cell edges, so no part of the plot
   shows a frequency the array does not carry.
 */

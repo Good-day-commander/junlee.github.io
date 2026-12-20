@@ -1,23 +1,8 @@
 ---
 /*
-  /research: every research project, project by project as the owner did
-  them (2026-10-19), not grouped into the home's four fields. Two lists,
-  each newest first (lib/schema.ts orders them): the projects with a demo,
-  a results plate, a paper figure or a paper print in full; the rest fold
-  into one closed "Other projects" row at the end (2026-11-12), which opens
-  by itself when a link lands on a project inside it. Each project is a
-  header row (title, years), one sentence and its outputs line, every output
-  a link to its CV row. A⁺4DCT carries its results plate
-  (components/research/A4dctResults.astro) and two older projects a paper
-  figure linked full size. The three live demos sit inside the projects they
-  belong to (PINO, 4D CT, fluid bolus), each with its method and metrics
-  folded into one row that ships closed at every width (the outputs line
-  already links the paper into the CV, so there is no citation line).
-  PINO keeps two plates in view, the viewer and its Pd/Pa curve under it
-  (the curve is the FFR evidence a reader scans for); 4D CT and fluid bolus
-  show one, and the CWT scalogram folds into the bolus row. Each keeps its
-  old anchor (#flow, #image, #pulse). The page head is the h1 only. Budget
-  (checked by the build): 1000 visible words in <main>, 260 per project.
+  Featured projects appear newest first, with short jump links at every
+  width. Other projects open on demand or when reached by a direct link.
+  The three demos keep their original anchors and folded method tables.
 
   Every number is computed from content.ts or the PINO / pulse / image
   manifests through lib/schema.ts and components/research/data.ts, the
@@ -26,6 +11,8 @@
 import Base from '@/layouts/Base.astro';
 import Frame from '@/components/Frame.astro';
 import Project from '@/components/research/Project.astro';
+import FlowMetrics from '@/components/FlowMetrics.astro';
+import ResearchFigure from '@/components/research/ResearchFigure.astro';
 import A4dctResults from '@/components/research/A4dctResults.astro';
 import MetricsTable from '@/components/research/MetricsTable.astro';
 import CwtStrip from '@/components/research/CwtStrip.astro';
@@ -36,19 +23,18 @@ import { rasterAxes } from '@/islands/pulse/raster';
 import PhaseScrubber from '@/islands/PhaseScrubber';
 import { imageManifest, imageManifestUrl } from '@/islands/image/data';
 import { profile } from '@/data/content';
-import { formatDecimal, formatSeconds } from '@/lib/format';
-import { pino, pulse, urls } from '@/components/research/data';
+import { formatSeconds } from '@/lib/format';
+import { pulse, urls } from '@/components/research/data';
 import replayIcon from '@phosphor-icons/core/assets/regular/arrow-counter-clockwise.svg?raw';
 import caretDown from '@phosphor-icons/core/assets/regular/caret-down.svg?raw';
 import Button from '@/components/Button.astro';
 import { flow, image, pulseFacts, researchFeatured, researchOther, OTHER_PROJECTS_LABEL, LEGACY_ANCHORS } from '@/lib/schema';
 
-const c = pino.metrics.case;
 const im = imageManifest;
 /* Spectrogram axes at build time (the STFT shows its recommended crop), so the ticks and dB range are in the server HTML. */
 const stftAxes = rasterAxes(pulse.stft, pulse.stft.recommended_crop_hz);
 
-const description = `${profile.name}'s research, project by project, newest first: a neural operator returning a pressure field in ${flow.inference}, 4D CT for time-resolved FFR, smartwatch PPG for fluid-bolus prediction.`;
+const description = `${profile.name} studies clinical problems through computational modeling and medical device design. Explore coronary flow simulations, wearable sensors and valve implants.`;
 ---
 
 <Base
@@ -59,8 +45,8 @@ const description = `${profile.name}'s research, project by project, newest firs
 >
   <header class="r-head wrap">
     <h1 class="r-head__title" data-rise>Research</h1>
-    <nav class="r-jump t-mono" aria-label="Projects" data-fade>
-      {researchFeatured.map((e, i) => <>{i > 0 && <span class="r-jump__sep">{' · '}</span>}<a href={`#${e.id}`}>{e.title}</a></>)}
+    <nav class="r-jump" aria-label="Projects" data-fade>
+      {researchFeatured.map((e) => <a href={`#${e.id}`}>{e.shortTitle}</a>)}
     </nav>
   </header>
 
@@ -68,31 +54,14 @@ const description = `${profile.name}'s research, project by project, newest firs
     researchFeatured.map((entry) =>
       entry.demo === 'flow' ? (
         <Project entry={entry} anchor={LEGACY_ANCHORS.flow}>
-          <dl class="pairs">
-            <div class="pairs__item">
-              <dt>CFD on {flow.cfdCores} CPU cores</dt>
-              <dd><span class="pairs__pre">up to</span> {flow.cfdMaxMin}<span class="pairs__unit">{' '}min</span></dd>
-            </div>
-            <div class="pairs__item pairs__item--to">
-              <dt>PINO on one GPU</dt>
-              <dd>{flow.inference.replace(/[^0-9.]+$/, '')}<span class="pairs__unit">{' '}s</span></dd>
-            </div>
-            <div class="pairs__item">
-              <dt>FFR by CFD</dt>
-              <dd>{flow.ffrCfd2}</dd>
-            </div>
-            <div class="pairs__item pairs__item--to">
-              <dt>FFR by PINO</dt>
-              <dd>{flow.ffrPino2}</dd>
-            </div>
-          </dl>
+          <FlowMetrics />
           <div class="art-grid">
             <figure class="art">
               <Frame plate class="art__frame art__frame--viewer plate--grid">
                 <VesselViewer client:visible manifestUrl={urls.pinoManifest} mode="chapter" />
               </Frame>
               <figcaption class="art__caption">
-                <span class="art__caption-wide">CFD left, PINO right. </span>Pressure R² <span class="num">{formatDecimal(c.pressure_Pa.R2, 3)}</span>.
+                <span class="art__caption-wide">CFD is on the left and PINO on the right. </span>Pressure R² was {flow.pressureR2} for this artery. The cohort median was {flow.medianPressureR2} ({flow.label}).
               </figcaption>
             </figure>
             <figure class="art">
@@ -111,8 +80,9 @@ const description = `${profile.name}'s research, project by project, newest firs
               <span class="more__chevron" aria-hidden="true" set:html={caretDown} />
             </summary>
             <p class="t-prose">
-              A geometry-informed neural operator returns pressure and velocity at all {flow.volumeNodes} volume nodes from the
-              vessel surface alone, with a Navier–Stokes residual in its loss. Every case is predicted by a model that never saw it.
+              The current model uses a geometry-informed neural operator to predict flow at all {flow.volumeNodes} volume nodes. Its loss includes a Navier–Stokes residual.
+              During cross-validation, each prediction came from a model trained on the other folds. The linked conference paper describes an earlier model.
+              The CFD time is the upper bound for our reference pipeline. The median inference time on one {flow.gpu} excludes preprocessing.
             </p>
 
             <MetricsTable
@@ -132,7 +102,7 @@ const description = `${profile.name}'s research, project by project, newest firs
               <PhaseScrubber client:visible manifestUrl={imageManifestUrl} manifest={im} />
             </Frame>
             <figcaption class="art__caption">
-              One cardiac cycle: {image.acquiredList} acquired by CT, the other {image.synthesized} synthesized.
+              CT supplied the anatomy at {image.acquiredList}. The colors show simulated pressure or wall shear stress (WSS).
             </figcaption>
           </figure>
 
@@ -142,8 +112,7 @@ const description = `${profile.name}'s research, project by project, newest firs
               <span class="more__chevron" aria-hidden="true" set:html={caretDown} />
             </summary>
             <p class="t-prose">
-              A diffusion deformable model synthesizes the full cardiac cycle from two acquired CT phases. Each phase is meshed
-              and solved, so FFR is followed across the cycle instead of read from one still.
+              The diffusion model reconstructs the intermediate anatomy between the two CT scans. A separate flow simulation for each phase gives a sequence of FFR estimates.
             </p>
 
             <MetricsTable
@@ -176,7 +145,7 @@ const description = `${profile.name}'s research, project by project, newest firs
               />
             </Frame>
             <figcaption class="art__caption">
-              One <span class="num">{formatSeconds(pulseFacts.durationS, 0)}</span> recording before the first bolus; the bright band is the heartbeat.
+              One <span class="num">{formatSeconds(pulseFacts.durationS, 0)}</span> recording before the first bolus. The bright band follows the heartbeat.
             </figcaption>
           </figure>
           <!-- One Replay for both plates (the CWT strip sits inside Method and metrics); shown once the islands can hear it (hidden without JS). -->
@@ -193,8 +162,8 @@ const description = `${profile.name}'s research, project by project, newest firs
               <span class="more__chevron" aria-hidden="true" set:html={caretDown} />
             </summary>
             <p class="t-prose">
-              Smartwatch PPG is filtered, cut into overlapping segments and turned into STFT and CWT images; the
-              {pulseFacts.networks} CNNs score each segment and the scores are pooled per patient.
+              Overlapping segments of the filtered smartwatch signal become STFT and CWT images.
+              An ensemble of {pulseFacts.networks} convolutional networks scores the segments. The model combines those scores into one prediction per patient.
             </p>
 
             <CwtStrip />
@@ -202,7 +171,7 @@ const description = `${profile.name}'s research, project by project, newest firs
             <MetricsTable
               id="pulse-metrics"
               label="Fluid-bolus prediction at patient level"
-              caption={`Weights and cutoff were chosen on the development set; the temporal set was scored unchanged.`}
+              caption={`We selected the weights and cutoff on the development set and kept them fixed for the later cohort.`}
               head={['Set', 'AUC [95 % CI]', 'n']}
               rows={[
                 ['Development, out-of-fold', `${pulseFacts.devAuc} [${pulseFacts.devCi}]`, pulseFacts.devN],
@@ -218,12 +187,20 @@ const description = `${profile.name}'s research, project by project, newest firs
         </Project>
       ) : entry.figure ? (
         <Project entry={entry}>
-          <a class="paper-figure" href={entry.figure.full ?? entry.figure.src} target="_blank" rel="noopener" aria-label={`View full figure: ${entry.figure.alt}`}>
-            <figure class="art">
-              <img class="paper-figure__image" src={entry.figure.src} width={entry.figure.width} height={entry.figure.height} alt={entry.figure.alt} loading="lazy" decoding="async" />
-              <figcaption class="art__caption">{entry.figure.caption} <span class="paper-figure__open">View full figure</span></figcaption>
-            </figure>
-          </a>
+          {entry.context && <ResearchFigure visual={entry.context.measurement} />}
+          <div class:list={{ 'study-comparison': entry.context }}>
+            {entry.context && <p class="study-contribution">{entry.context.contribution}</p>}
+            <ResearchFigure visual={entry.figure} />
+          </div>
+          {entry.context && (
+            <details class="proposed-study">
+              <summary class="more__summary">
+                <span class="more__label">{entry.context.question}</span>
+                <span class="more__chevron" aria-hidden="true" set:html={caretDown} />
+              </summary>
+              <ResearchFigure visual={entry.context.proposal} />
+            </details>
+          )}
         </Project>
       ) : (
         <Project entry={entry} />
@@ -301,102 +278,47 @@ const description = `${profile.name}'s research, project by project, newest firs
     letter-spacing: -0.025em;
   }
 
-  /* The featured projects as one row of in-page links under the h1; phones scroll it sideways. */
   .r-jump {
-    padding-block: 0.6rem;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: clamp(1rem, 2vw, 2rem);
+    padding-block: 0.4rem;
     border-block: 1px solid var(--line);
+    font-family: var(--font-ui);
+    font-size: var(--size-ui);
+    font-weight: 500;
     color: var(--ink-2);
-    line-height: 1.9;
   }
   .r-jump a {
-    padding-block: 0.3rem;
+    padding-block: 0.5rem;
     color: inherit;
-    text-decoration: none;
+    text-decoration-color: var(--line);
+    text-underline-offset: 0.25em;
+    line-height: 1.4;
     white-space: nowrap;
-    transition: color var(--duration-quick) var(--ease-out);
   }
   .r-jump a:hover {
     color: var(--ink);
-    text-decoration: underline;
     text-decoration-color: var(--signal);
   }
-  .r-jump__sep {
-    color: var(--ink-3);
+  .proposed-study > :global(.paper-figure) {
+    margin-block: var(--space-3);
   }
-  /* The jump row is a phone aid only. */
-  @media not (max-width: 640px) {
-    .r-jump {
-      display: none;
-    }
-  }
-  @media (max-width: 640px) {
-    .r-jump {
-      white-space: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-  }
-
-  /* The PINO result as two number pairs, CFD then PINO, above the plates. */
-  .pairs {
+  .study-comparison {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-top: 1px solid var(--line);
-    margin: 0;
+    gap: var(--space-2);
+    align-items: start;
   }
-  .pairs__item {
-    display: grid;
-    gap: 0.35rem;
-    padding: 0.9rem var(--space-3) 0.2rem 0;
+  .study-contribution {
+    font-family: var(--font-text);
+    font-size: var(--size-summary);
+    line-height: 1.45;
+    text-wrap: pretty;
   }
-  .pairs__item + .pairs__item {
-    padding-left: var(--space-3);
-    border-left: 1px solid var(--line-soft);
-  }
-  .pairs dt {
-    order: 2;
-    font-family: var(--font-ui);
-    font-size: var(--size-ui);
-    line-height: 1.35;
-    color: var(--ink-2);
-  }
-  .pairs dd {
-    margin: 0;
-    font-family: var(--font-display);
-    font-variation-settings: 'wdth' 92;
-    font-weight: 600;
-    font-size: clamp(2rem, 1.2rem + 2.4vw, 3.25rem);
-    line-height: 1;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-2);
-    white-space: nowrap;
-  }
-  .pairs__item--to dd {
-    color: var(--ink);
-  }
-  .pairs__unit {
-    font-size: 0.45em;
-    font-weight: 500;
-    letter-spacing: 0;
-  }
-  .pairs__pre {
-    font-family: var(--font-ui);
-    font-size: max(0.3em, 0.8rem);
-    font-weight: 500;
-    letter-spacing: 0;
-  }
-  @media (max-width: 640px) {
-    .pairs {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .pairs .pairs__item:nth-child(3) {
-      padding-left: 0;
-      border-left: 0;
-    }
-    .pairs__item:nth-child(n + 3) {
-      border-top: 1px solid var(--line-soft);
-      margin-top: 0.7rem;
+  @media (min-width: 900px) {
+    .study-comparison {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-5);
     }
   }
 
@@ -409,24 +331,6 @@ const description = `${profile.name}'s research, project by project, newest firs
     display: grid;
     gap: var(--space-3);
     align-items: stretch;
-  }
-  .paper-figure {
-    display: block;
-    color: inherit;
-    text-decoration: none;
-  }
-  .paper-figure__image {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: 32rem;
-    object-fit: contain;
-    background: var(--bg);
-    border: 1px solid var(--line);
-  }
-  .paper-figure__open {
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
   }
   :global(.art) {
     display: grid;
@@ -516,6 +420,7 @@ const description = `${profile.name}'s research, project by project, newest firs
   .others {
     padding-top: var(--space-6);
   }
+  .proposed-study[open] > .more__summary .more__chevron,
   .others__fold[open] > .more__summary .more__chevron {
     transform: rotate(180deg);
   }

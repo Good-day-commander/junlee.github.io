@@ -1,11 +1,11 @@
 ---
 /*
   One research project on /research: a header row (the title, the years on
-  the right), the one-sentence summary and the outputs line, each output a
+  the right), the summary and the outputs line, each output a
   link to its row on the CV (on phones the first output and a +N control
   that shows the rest). A demo project passes its plates and its folded
   Method and metrics row in the default slot and keeps its old chapter
-  anchor (an empty span, so /research/#flow still lands here). Everything
+  anchor on its header, so /research/#flow still lands here. Everything
   spans the column.
 */
 import type { ResearchEntry } from '@/lib/schema';
@@ -29,21 +29,17 @@ const restId = `${entry.id}-outputs`;
 ---
 
 <article class:list={['project', compact ? 'project--compact' : 'wrap']} id={entry.id} aria-labelledby={headingId}>
-  {anchor && <span id={anchor} class="project__anchor" />}
-  <header class="project__head">
+  <header class="project__head" id={anchor}>
     {compact ? <h3 id={headingId} class="project__title">{entry.title}</h3> : <h2 id={headingId} class="project__title" data-rise>{entry.title}</h2>}
     <p class="project__years t-mono">{entry.years}</p>
   </header>
   <p class="project__summary" data-fade={compact ? undefined : ''}>{entry.summary}</p>
+  {entry.results && <p class="project__status t-caption">{entry.results.status}</p>}
   {
     first && (
       <p class="project__outputs t-mono">
-        {/*
-          One line of markup: no whitespace between an item and its dot, so a wrap falls after the dot.
-          Items 2 to n sit in one span with their dots. On phones the inline script in research.astro
-          shows the +N control and folds that span behind it; without it every item shows.
-        */}
-        <a href={first.href}>{units(first.text).map((u, i, all) => <><span class="project__unit">{u}{i < all.length - 1 && ','}</span>{i < all.length - 1 && ' '}</>)}</a>{rest.length > 0 && <><button type="button" class="project__more" aria-expanded="false" aria-controls={restId} aria-label={`More outputs, ${rest.length}`} hidden set:html={caretDown} /><span class="project__outputs-rest" id={restId}>{rest.map((o) => <><span class="project__sep">{'\u00a0· '}</span><a href={o.href}>{units(o.text).map((u, i, all) => <><span class="project__unit">{u}{i < all.length - 1 && ','}</span>{i < all.length - 1 && ' '}</>)}</a></>)}</span></>}
+        {/* Phones fold all but the first output. Without JavaScript the entire list remains visible. */}
+        <a href={first.href}>{units(first.text).map((u, i, all) => <><span class="project__unit">{u}{i < all.length - 1 && ','}</span>{i < all.length - 1 && ' '}</>)}</a>{rest.length > 0 && <><button type="button" class="project__more" aria-expanded="false" aria-controls={restId} aria-label={`More outputs, ${rest.length}`} hidden set:html={caretDown} /><span class="project__outputs-rest" id={restId}>{rest.map((o) => <><span class="project__sep">{'\u00a0/ '}</span><a href={o.href}>{units(o.text).map((u, i, all) => <><span class="project__unit">{u}{i < all.length - 1 && ','}</span>{i < all.length - 1 && ' '}</>)}</a></>)}</span></>}
       </p>
     )
   }
@@ -75,11 +71,8 @@ const restId = `${entry.id}-outputs`;
     line-height: 1.5;
     color: var(--ink-2);
   }
-  .project__anchor {
-    display: block;
-    height: 0;
-  }
   .project__head {
+    scroll-margin-top: var(--space-4);
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-1) var(--space-3);
@@ -104,6 +97,7 @@ const restId = `${entry.id}-outputs`;
     color: var(--ink);
     text-wrap: pretty;
   }
+  .project__status,
   .project__outputs {
     color: var(--ink-2);
   }
@@ -118,7 +112,7 @@ const restId = `${entry.id}-outputs`;
     color: var(--ink);
     text-decoration-color: var(--signal);
   }
-  /* The dot keeps to the item before it (a no-break space), so a wrapped line never starts with one. */
+  /* A separator stays on the same line as its preceding citation. */
   .project__sep {
     color: var(--ink-3);
   }
@@ -191,6 +185,7 @@ const restId = `${entry.id}-outputs`;
       grid-template-columns: minmax(0, 1fr);
     }
     .project:not(.project--compact) > .project__summary,
+    .project:not(.project--compact) > .project__status,
     .project:not(.project--compact) > .project__outputs {
       grid-column: 2;
     }

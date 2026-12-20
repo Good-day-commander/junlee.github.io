@@ -17,7 +17,7 @@
     <FfrCurve centerlineUrl="/data/pino/centerline.json" wipe={0.5} mode="hero" />
     props    centerlineUrl  centerline.json
              wipe           handle position 0..1 from VesselViewer; maps to
-                            s = wipe · s_max and highlights that station
+                            s = wipe * s_max and highlights that station
              followViewer   listen to the window 'vesselviewer:state' event
                             instead (for two separate Astro islands)
              mode           'hero' (flatter) | 'chapter'
@@ -332,7 +332,7 @@ export function FfrCurve({
           </span>
           {chart && chart.hasWipe && (
             <span className={s.station} aria-live="off">
-              at {formatMm(chart.sW)}: CFD {formatDecimal(chart.wCfd, FFR_DIGITS)} · PINO{' '}
+              at {formatMm(chart.sW)}: CFD {formatDecimal(chart.wCfd, FFR_DIGITS)} / PINO{' '}
               {formatDecimal(chart.wPino, FFR_DIGITS)}
             </span>
           )}

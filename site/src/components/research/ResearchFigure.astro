@@ -1,0 +1,45 @@
+---
+import type { ResearchVisual } from '@/data/content';
+
+interface Props { visual: ResearchVisual }
+const { visual } = Astro.props;
+---
+
+<a class="paper-figure" href={visual.full ?? visual.src} target="_blank" rel="noopener">
+  <figure class="art">
+    <img src={visual.src} width={visual.width} height={visual.height} alt={visual.alt} loading="lazy" decoding="async" />
+    <figcaption class="art__caption">
+      {visual.caption} <span class="open">View full figure</span>
+      {visual.credit && <span class="credit">{visual.credit}</span>}
+    </figcaption>
+  </figure>
+</a>
+
+<style>
+  .paper-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 34rem;
+    object-fit: contain;
+    border: 1px solid var(--line);
+  }
+  .paper-figure {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+  .open {
+    white-space: nowrap;
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+  .paper-figure:hover .open {
+    text-decoration-color: var(--signal);
+  }
+  .credit {
+    display: block;
+    margin-top: 0.25rem;
+    font: 400 0.85rem/1.45 var(--font-ui);
+  }
+</style>

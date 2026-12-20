@@ -256,7 +256,7 @@
   color: var(--ink-2);
 }
 /*
-  A long label (the error bar: "error · PINO − CFD · ±1.0 kPa") stacks over
+  A long label (the error bar: "error / PINO − CFD / ±1.0 kPa") stacks over
   the strip on two right-aligned lines, name then scale, so it does not
   reach across the image; the joiner shows only where it runs on one line.
 */

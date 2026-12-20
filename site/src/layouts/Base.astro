@@ -78,7 +78,7 @@ const isHome = Astro.url.pathname === '/';
 const isCv = /^\/cv\/?$/.test(Astro.url.pathname);
 /* The page's markdown twin (/index.md, /research.md, /cv.md); null where none exists. */
 const mdTwin = markdownTwin(Astro.url.pathname);
-const pageTitle = isHome ? `${profile.name} · ${title}` : `${title} · ${profile.name}`;
+const pageTitle = isHome ? `${profile.name} | ${title}` : `${title} | ${profile.name}`;
 
 const ogPath = ogImage ?? '/og.png';
 const ogUrl = new URL(ogPath, site).href;

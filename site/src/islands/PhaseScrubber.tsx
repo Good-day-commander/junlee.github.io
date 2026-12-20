@@ -457,7 +457,7 @@ export default function PhaseScrubber({
       <span>
         Phase {phase} / {last}
       </span>
-      <span className={s.sep}> · </span>
+      <span className={s.sep}> / </span>
       <span className={s.state} data-acquired={Boolean(acq)}>
         {stateWord}
       </span>

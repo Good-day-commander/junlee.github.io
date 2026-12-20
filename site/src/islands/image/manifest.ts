@@ -62,9 +62,11 @@ export function acquiredPhases(m: ImageManifest): AcquiredPhase[] {
   return [];
 }
 
-/** The note that explains acquired against synthesized phases, for a caption. */
+/** Label the landmarks on the rail. The project summary explains the synthesis. */
 export function phaseNote(m: ImageManifest): string | null {
-  return m.notes.find((n) => /acquired/i.test(n)) ?? null;
+  const [first, second] = acquiredPhases(m);
+  if (!first?.name || !second?.name) return null;
+  return `P${first.phase} marks ${first.name} and P${second.phase} marks ${second.name}.`;
 }
 
 export interface ReportedMetrics {

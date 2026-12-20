@@ -577,7 +577,7 @@ export class VesselScene {
   /*
     Fit the camera to the vessel's projected bounding box (see the header).
     The camera looks down −Z from (tx, ty, d), so a vertex (x, y, z) lands at
-    NDC ((x − tx) / ((d − z) · tan · aspect), (y − ty) / ((d − z) · tan)).
+    NDC ((x − tx) / ((d − z) × tan × aspect), (y − ty) / ((d − z) × tan)).
     Start from the orthographic estimate, then correct the target by the
     measured centre and the distance by the measured span; four steps settle
     to well under a pixel.
