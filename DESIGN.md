@@ -451,7 +451,7 @@ The first thing on home. A two-column grid: the text column, then a 6rem portrai
 - **Data:** the quiet plate downloads the manifest and `vessel.bin.gz` only; the speed arrays are a second file home never requests.
 
 ### Home rows (`pages/index.astro`)
-- **Work:** four capability rows (Simulation, Physics-informed AI, Wearable biosignals, Devices and translation), each linking one research project, organ-agnostic, one computed number each. An 11rem name column (`--width-label`; Archivo 600, 1.0625rem; the underlined name is the row's link) and one STIX clause in ink-2; one column under 900px; rows ruled in `--line-soft`; hidden at 640px and under.
+- **Work** uses the four fields in `researchFields`. Each underlined name (Archivo 600, 1.0625rem) links to the relevant project or patent. A shared column fits the longest name, followed by one short question or statement in STIX in ink-2. Rows use `--line-soft`, stack below 900px and stay hidden at 640px and under.
 - **Selected:** three rows, newest first: a 3rem mono year column, then the title (Archivo 600, 1rem) with one line under it carrying the short venue in mono, the role mark and `doi:` (the word "DOI" on phones).
 
 ### Frame and corner chrome (`components/Frame.astro`)
@@ -551,7 +551,7 @@ Not visual, but it reads the page's data and follows the same rules.
 - **Do** draw field colors from `lib/colormaps.ts` only, with five ticks on every bar and the error field on its fixed symmetric scale.
 - **Do** print nothing while a plate loads, and only its approved sentence when it fails.
 - **Do** honor `prefers-reduced-motion` on every autonomous motion.
-- **Do** describe the work organ-agnostically (computational hemodynamics, physics-informed AI, wearable biosignals, medical devices); coronary appears only where a coronary result is named.
+- **Do** use the same fields in the identity, Work and CV. Give organ-specific examples in the project descriptions.
 
 ### Don't:
 - **Don't** switch a page's ground by attribute or add a theme toggle; the system scheme decides, and plates are always film.
