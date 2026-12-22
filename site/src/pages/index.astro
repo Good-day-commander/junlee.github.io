@@ -12,8 +12,8 @@ import Identity from '@/components/home/Identity.astro';
 import Updates from '@/components/home/Updates.astro';
 import Plate from '@/components/home/Plate.astro';
 import RoleMark from '@/components/RoleMark.astro';
-import { profile } from '@/data/content';
-import { SELECTED, capabilities, counts } from '@/lib/schema';
+import { profile, researchFields } from '@/data/content';
+import { SELECTED, counts } from '@/lib/schema';
 
 /* The record as four counts, each from content.ts through lib/schema.ts. */
 const record = [
@@ -55,10 +55,10 @@ const shortVenue = (venue: string) =>
     <h2 id="work-heading" class="home-sec__heading" data-fade>Work</h2>
     <ul class="caps">
       {
-        capabilities.map((c) => (
+        researchFields.map((field) => (
           <li class="caps__row" data-fade>
-            <p class="caps__name"><a href={c.href}>{c.name}</a></p>
-            <p class="caps__row-text">{c.row}</p>
+            <p class="caps__name"><a href={field.href}>{field.name}</a></p>
+            <p class="caps__row-text">{field.row}</p>
           </li>
         ))
       }
@@ -144,11 +144,16 @@ const shortVenue = (venue: string) =>
     border-bottom: 1px solid var(--line);
   }
 
-  /* Capability rows: the name (the row's link), one clause; rows, not frames. */
+  /* Align the descriptions after the longest research field. */
+  .caps {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: var(--space-3);
+  }
   .caps__row {
     display: grid;
-    grid-template-columns: 12.5rem minmax(0, 1fr);
-    gap: 0.25rem var(--space-3);
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: baseline;
     padding-block: 0.75rem;
     border-bottom: 1px solid var(--line-soft);
@@ -174,7 +179,7 @@ const shortVenue = (venue: string) =>
     font-size: 1.0625rem;
     line-height: 1.5;
     color: var(--ink-2);
-    text-wrap: pretty;
+    text-wrap: balance;
   }
 
   /*
@@ -226,9 +231,11 @@ const shortVenue = (venue: string) =>
   }
 
   @media (max-width: 899px) {
-    .caps__row {
+    .caps {
       grid-template-columns: minmax(0, 1fr);
-      gap: 0.2rem;
+    }
+    .caps__row {
+      row-gap: 0.2rem;
     }
   }
   .sel__doi-short {

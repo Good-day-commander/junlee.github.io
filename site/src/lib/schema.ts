@@ -21,6 +21,7 @@ import {
   projectRole,
   projects,
   publications,
+  researchFields,
   researchProjects,
   skills,
   talks,
@@ -410,34 +411,6 @@ export const links = [
 ];
 
 const linkRowMd = links.map((l) => `[${l.label}](${l.href})`).join(' / ');
-
-/** Work highlights four current research questions and links to the evidence for each. */
-export const capabilities = [
-  {
-    id: 'coronary-physiology',
-    name: 'Coronary physiology',
-    href: '/research/#ct4d',
-    row: 'Can a CT scan predict what a pressure wire would measure?',
-  },
-  {
-    id: 'ai',
-    name: 'Physics-informed AI',
-    href: '/research/#pino',
-    row: 'My model predicts pressure throughout an artery from its shape alone.',
-  },
-  {
-    id: 'smart-ring',
-    name: 'Smart ring sensing',
-    href: '/research/#viscosity',
-    row: 'Blood viscosity varies with shear rate. I estimate the curve from pulse waves and biometrics.',
-  },
-  {
-    id: 'emergency-care',
-    name: 'Emergency care',
-    href: '/research/#bolus',
-    row: 'Smartwatch signals helped predict which stable ED patients received an IV fluid bolus.',
-  },
-];
 
 /* ---------- updates (home, index.md, llms.txt, llms-full.txt) ---------- */
 
@@ -968,7 +941,7 @@ export function homeMarkdown(): string {
     '',
     '## What I work on',
     '',
-    ...capabilities.map((c) => `- **[${c.name}](${abs(c.href)})** — ${c.row}`),
+    ...researchFields.map((c) => `- **[${c.name}](${abs(c.href)})** — ${c.row}`),
     '',
     '## Selected',
     '',
@@ -1180,7 +1153,8 @@ function cvSections(): string[] {
     ...publicPatents.map((p) => {
       const status = p.status === 'registered' ? `registered ${p.registrationDate ?? ''}`.trim() : p.status;
       const number = p.registrationNo ? `${applicationLabel(p)} (reg. ${p.registrationNo})` : applicationLabel(p);
-      return `| ${cell(p.title)} | ${status} | ${cell(number)} |`;
+      const link = p.publicationUrl ? `[${cell(number)}](${p.publicationUrl})` : cell(number);
+      return `| ${cell(p.title)} | ${status} | ${link} |`;
     }),
     '',
     `## ${projectsHeading} {#projects}`,
@@ -1237,7 +1211,7 @@ export function llmsTxt(): string {
     `- Role: ${roleLine}; concurrently ${concurrentLine} (PI: ${profile.concurrent.pi}).`,
     `- Ph.D. in Mechanical Engineering, ${education[0].institution}, completed ${profile.phdCompleted}.`,
     `- Fields: ${listAnd(profile.fields)}.`,
-    ...capabilities.map((c) => `  - [${c.name}](${abs(c.href)}) — ${c.row}`),
+    ...researchFields.map((c) => `  - [${c.name}](${abs(c.href)}) — ${c.row}`),
     `- Research projects (/research), newest first:`,
     ...researchEntries.map((e) => `  - ${e.title} (${e.years})`),
     `- Recent:`,
@@ -1417,7 +1391,7 @@ export function cvJson(imageUrl?: string): Record<string, unknown> {
       const m = /^(.+?) \((.+)\)$/.exec(l);
       return m ? { language: m[1], fluency: m[2] } : { language: l };
     }),
-    interests: capabilities.map((c) => ({ name: c.name, keywords: [c.row] })),
+    interests: researchFields.map((c) => ({ name: c.name, keywords: [c.row] })),
     projects: projects.map((r) =>
       compact({
         name: r.title,
@@ -1436,6 +1410,7 @@ export function cvJson(imageUrl?: string): Record<string, unknown> {
         title: p.title,
         jurisdiction: p.jurisdiction,
         applicationNo: p.applicationNo,
+        publicationUrl: p.publicationUrl,
         registrationNo: p.registrationNo,
         registrationDate: p.registrationDate,
         year: p.year,

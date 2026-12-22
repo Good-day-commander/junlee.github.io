@@ -156,6 +156,7 @@ export type Patent = {
   title: string;
   jurisdiction: PatentJurisdiction;
   applicationNo: string;
+  publicationUrl?: string;
   registrationNo?: string;
   registrationDate?: string;
   year: string;
@@ -278,6 +279,30 @@ export type Skills = {
   languages: string[];
 };
 
+/** Work, in display order. The profile and CV use the same fields in running text. */
+export const researchFields = [
+  {
+    name: "Computational Hemodynamics",
+    href: "/research/#ct4d",
+    row: "Can CT predict what a coronary pressure wire measures?",
+  },
+  {
+    name: "Physics-Informed Machine Learning",
+    href: "/research/#pino",
+    row: "My neural operator maps vessel geometry to 3D flow fields in seconds.",
+  },
+  {
+    name: "Wearable Biosensing",
+    href: "/research/#viscosity",
+    row: "Why model each patient’s arteries in detail, then assume the same blood viscosity for everyone?",
+  },
+  {
+    name: "Medical Device Engineering",
+    href: "/cv/#P6",
+    row: "I co-invented a device for estimating blood viscosity from wearable PPG.",
+  },
+];
+
 export const profile: Profile = {
   name: "Hyeong Jun Lee",
   // Hangul spelling set on 2026-10-19; the owner may correct it here in one edit.
@@ -307,7 +332,7 @@ export const profile: Profile = {
     "Technical Research Personnel (alternative military service, through Aug. 2027), Engineering Research Institute, Yonsei University",
   // Chosen by the owner on 2026-12-20.
   tagline: "I build computational models and medical devices to solve clinical problems.",
-  fields: ["computational hemodynamics", "physics-informed AI", "wearable biosignals", "medical devices"],
+  fields: researchFields.map(({ name }) => name.toLowerCase()),
 };
 
 /**
@@ -725,6 +750,7 @@ export const patents: Patent[] = [
     title: "Device and method for predicting viscosity using AI in a viscosity prediction system",
     jurisdiction: "PCT",
     applicationNo: "PCT/KR2025/002462",
+    publicationUrl: "https://patents.google.com/patent/WO2025178392A1/en",
     year: "2025",
     status: "pending",
     inventors: "J.S. Lee, H.J. Lee",

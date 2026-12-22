@@ -412,7 +412,9 @@ const emblemOf = (org: string) => (/Yonsei/.test(org) ? yonseiEmblem.src : /Pusa
                 ) : (
                   <span class="patent__status">pending, filed {p.year}</span>
                 )}
-                <span class="patent__no">{applicationLabel(p)}</span>
+                <span class="patent__no">
+                  {p.publicationUrl ? <a href={p.publicationUrl}>{applicationLabel(p)}</a> : applicationLabel(p)}
+                </span>
               </p>
             </li>
           ))
@@ -700,7 +702,7 @@ const emblemOf = (org: string) => (/Yonsei/.test(org) ? yonseiEmblem.src : /Pusa
     font-size: 1.125rem;
     line-height: 1.45;
     color: var(--ink);
-    text-wrap: pretty;
+    text-wrap: balance;
     margin-bottom: 0.2rem;
   }
   .cv-note__unit {
