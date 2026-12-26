@@ -17,6 +17,7 @@ import {
   experience,
   fellowships,
   patents,
+  invitations,
   profile,
   projectRole,
   projects,
@@ -153,6 +154,8 @@ const authorList = (authors: string) => authors.split(/,\s*/).map(cleanAuthor);
 const SELF_BYLINE = 'H.J. Lee';
 
 const applicationLabel = (p: Patent) => (p.jurisdiction === 'PCT' ? p.applicationNo : `${p.jurisdiction} ${p.applicationNo}`);
+/** The office a patent was registered in, as an adjective ("The US patent …", "Korean patent, registered 2025"). */
+const COUNTRY: Record<Patent['jurisdiction'], string> = { KR: 'Korean', US: 'US', PCT: 'PCT' };
 
 /** Sentences joined with ". ", each ending in exactly one period (no ".." where a note already ends in one). */
 export const joinSentences = (items: readonly string[]) =>
@@ -188,7 +191,7 @@ export const countsLine = [
   `${counts.journal} journal articles`,
   `${counts.proceedings} proceedings`,
   `${counts.talks} talks`,
-  `${counts.patents} patents (${counts.patentsRegistered} registered)`,
+  `${counts.patents} patent filings (${counts.patentsRegistered} registered)`,
   `${counts.projects} funded projects (${projectRole})`,
   `${counts.awards} awards`,
 ].join(' / ');
@@ -321,7 +324,7 @@ export const proofLines: ProofItem[][] = [
   ],
   [
     /* Plain text (Revision 2b): the counts are read, not clicked; the nav CV reaches every section. */
-    { text: `${counts.patents} patents (${counts.patentsRegistered} registered)` },
+    { text: `${counts.patents} patent filings (${counts.patentsRegistered} registered)` },
     { text: `${counts.projects} funded projects`, md: `${counts.projects} funded projects (${projectRole})` },
     { text: `${counts.awards} awards` },
   ],
@@ -481,7 +484,7 @@ export const updates: UpdateItem[] = (() => {
     add('award', a.year, `Received the ${a.title} from the ${a.org}.`);
   }
   for (const p of publicPatents.filter((x) => x.status === 'registered')) {
-    add('patent', p.registrationDate ?? p.year, `The patent “${p.title}” was registered.`);
+    add('patent', p.registrationDate ?? p.year, `The ${COUNTRY[p.jurisdiction]} patent “${p.title}” was registered.`);
   }
   const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   pool.sort(
@@ -637,7 +640,7 @@ function outputItems(e: Pick<ResearchEntry, 'pubs' | 'patents' | 'projects' | 't
     items.push({ text: `${where}, ${ROLE_WORD[p.myRole]}`, href: `/cv/#${p.id}` });
   }
   for (const p of e.patents.filter((x) => x.status === 'registered')) {
-    items.push({ text: `patent, registered ${yearOf(p.registrationDate ?? '') || p.year}`, href: `/cv/#${p.id}` });
+    items.push({ text: `${COUNTRY[p.jurisdiction]} patent, registered ${yearOf(p.registrationDate ?? '') || p.year}`, href: `/cv/#${p.id}` });
   }
   const pending = e.patents.filter((x) => x.status === 'pending');
   if (pending.length) {
@@ -873,16 +876,9 @@ export function jsonLdDocument(graph: JsonLdNode[]): JsonLdNode {
 
 /* ---------- markdown blocks ---------- */
 
-const footerMd = [
-  '---',
-  '',
-  'Open to collaboration, positions and paper requests.',
-  '',
-  linkRowMd,
-  '',
-  `Updated ${BUILD_DATE} / ${SITE.replace(/^https?:\/\//, '')}`,
-  '',
-].join('\n');
+/** The page footer in markdown: the page's invitation (content.ts `invitations`), the link row, the colophon. */
+const footerMd = (line: string) =>
+  ['---', '', line, '', linkRowMd, '', `Updated ${BUILD_DATE} / ${SITE.replace(/^https?:\/\//, '')}`, ''].join('\n');
 
 /** A paper's citation line in markdown; a manuscript prints its one status label in place of the venue and the raw status. */
 function pubCitationMd(p: Publication): string {
@@ -949,7 +945,7 @@ export function homeMarkdown(): string {
     '',
     `Full record: [CV](${abs('/cv/')}).`,
     '',
-    footerMd,
+    footerMd(invitations.home),
   ].join('\n');
 }
 
@@ -1086,7 +1082,7 @@ export function researchMarkdown(): string {
     '',
     ...researchProjectsMd(),
     '',
-    footerMd,
+    footerMd(invitations.research),
   ].join('\n');
 }
 
@@ -1196,7 +1192,7 @@ export function cvMarkdown(): string {
     linkRowMd,
     '',
     ...cvSections(),
-    footerMd,
+    footerMd(invitations.cv),
   ].join('\n');
 }
 
@@ -1219,7 +1215,7 @@ export function llmsTxt(): string {
     `- In brief:`,
     ...proofText.map((t) => `  - ${t}`),
     `- Record: ${countsLine}.`,
-    `- Contact: ${profile.email}. Open to collaboration, positions and paper requests.`,
+    `- Contact: ${profile.email}. ${invitations.other}`,
     '',
     '## Links',
     '',
@@ -1279,7 +1275,7 @@ export function llmsFullTxt(): string {
     `${profile.appointmentNote}`,
     '',
     ...cvSections(),
-    footerMd,
+    footerMd(invitations.other),
   ].join('\n');
 }
 

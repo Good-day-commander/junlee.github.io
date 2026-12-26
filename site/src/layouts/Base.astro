@@ -52,7 +52,7 @@ import monoLatin from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-
 
 import Nav from '@/components/Nav.astro';
 import Footer from '@/components/Footer.astro';
-import { profile } from '@/data/content';
+import { profile, type InvitationPage } from '@/data/content';
 import appleTouchIcon from '@/assets/brand/apple-touch-icon.png';
 import favicon32 from '@/assets/brand/favicon-32.png';
 import JsonLd from '@/components/JsonLd.astro';
@@ -65,7 +65,7 @@ export interface Props {
   ogAlt?: string;
   graph?: JsonLdNode[];
   noindex?: boolean;
-  footer?: { omit?: string[]; links?: boolean };
+  footer?: { omit?: string[]; links?: boolean; page?: InvitationPage };
   /** Column width: 'text' (50rem, default) or 'record' (60rem, the CV). */
   width?: 'text' | 'record';
 }

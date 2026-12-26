@@ -8,7 +8,7 @@
   Korean name is one edit there.
 */
 import { Image } from 'astro:assets';
-import { profile } from '@/data/content';
+import { profile, researchFields } from '@/data/content';
 import portrait from '@/assets/photos/profile-home.jpg';
 import emblem from '@/assets/brand/yonsei-emblem.svg';
 
@@ -49,7 +49,7 @@ const links = [
       <img src={emblem.src} alt="" width="36" height="36" class="identity__emblem" />
       <span class="identity__role-full"><span class="identity__item">{profile.role},</span> <span class="identity__item">{profile.lab}, {profile.university}</span> / <span class="identity__item">{profile.concurrent.org}</span></span>
       <span class="identity__role-short">{profile.role}, {profile.university}</span>
-      <span class="identity__fields">{profile.fields.map((f, i) => <><span class="identity__item">{f}{i < profile.fields.length - 1 && ','}</span>{' '}</>)}</span>
+      <span class="identity__fields">{researchFields.map((f, i) => <><span class="identity__item"><a href={f.href}>{profile.fields[i]}</a>{i < researchFields.length - 1 && ','}</span>{' '}</>)}</span>
     </p>
     <ul class="identity__links t-mono" data-fade style="--fade-delay: 620ms">
       {
@@ -157,6 +157,22 @@ const links = [
   }
   .identity__role-short {
     display: none;
+  }
+  /*
+    Each field opens its evidence (researchFields[].href: a project, the comparison demo, the device
+    patent), so phones, where the Work rows are hidden, keep the same four ways in.
+  */
+  .identity__fields a {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--line);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--duration-quick) var(--ease-out);
+  }
+  .identity__fields a:hover {
+    color: var(--ink);
+    text-decoration-color: var(--signal);
   }
   /* A field name never breaks inside itself; lines break only at the separators. */
   .identity__item {

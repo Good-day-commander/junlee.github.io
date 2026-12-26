@@ -19,7 +19,7 @@ import { SELECTED, counts } from '@/lib/schema';
 const record = [
   [counts.journal, 'journal articles'],
   [counts.talks, 'conference talks'],
-  [counts.patents, `patents, ${counts.patentsRegistered} registered`],
+  [counts.patents, `patent filings, ${counts.patentsRegistered} registered`],
   [counts.awards, 'awards'],
 ] as const;
 
@@ -36,7 +36,7 @@ const shortVenue = (venue: string) =>
     .join('');
 ---
 
-<Base title={title} description={description} footer={{ omit: ['LinkedIn', 'Google Scholar', 'ORCID'] }}>
+<Base title={title} description={description} footer={{ omit: ['LinkedIn', 'Google Scholar', 'ORCID'], page: 'home' }}>
   <Identity />
   <Plate />
 

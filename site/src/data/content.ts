@@ -38,10 +38,10 @@
 // - Site talk list had 10 entries; CV has 16 (I1-I6, D1-D10). D1-D6 and D10 were missing from the site.
 // - Site gallery items "Yonsei department symposium (2024)" and "CARDIOS and product discussion (2025)" have no counterpart in the CV.
 // - Site translational section (The M.E.N.D. BioSimulator, CARDIOS, EASYCHECK, YouTube overview) is not in the CV; closest CV item is R4 (TIPS).
-// - Site patent list had 7 rows; CV has 16 (12 KR, 2 US, 2 PCT; 2 registered). Site merged KR 10-2022-0030019 and US 17/820,819 into one row; CV lists them as P2 (registered No. 10-2882193, Nov. 2025) and P16 (US, pending). P1 registered as No. 10-2902500 (Dec. 2025).
+// - Site patent list had 7 rows; CV has 16 (12 KR, 2 US, 2 PCT; 2 registered). Site merged KR 10-2022-0030019 and US 17/820,819 into one row; CV lists them as P2 (registered No. 10-2882193, Nov. 2025) and P16 (US, pending in the CV of 2026-11-20). P16 was registered as US 12,688,940 B2 in the USPTO Official Gazette of 2026-07-21 (added 2026-12-27 from the Gazette). P1 registered as No. 10-2902500 (Dec. 2025). Counts are filings (applications): P2/P16, P4/P5, P6/P7 and P10/P14 are each one invention filed twice, so pages say "patent filings", never "inventions".
 // - Patent titles normalized to CV wording (P1, P12, P14, P15). P14 application number was previously unconfirmed on the site; CV gives KR 10-2023-0118582.
 // - Patent sheet vs CV: the internal patent sheet records P7 (KR 10-2025-0021284) and P12 (KR 10-2024-0028201) as no longer active, while the CV lists both as pending; it also marks P1/P2 as transfer targets although the CV (and the sheet's own registration numbers) show them registered. The dataset follows the CV. Per-patent sheet workflow states were removed from this file because every exported field ships in the public bundle; the sheet itself remains the record. If the TLO confirms P7/P12 are inactive, set their status to "withdrawn": the pages filter that status out of the public list and recompute every count.
-// - Inventor lists: P1 sheet omits M.Y. Yoon; P2 sheet orders Y.W. Kim before H.J. Lee; P16 sheet lists J.S. Lee, Y.W. Kim, H.J. Lee. Dataset follows the CV.
+// - Inventor lists: P1 sheet omits M.Y. Yoon; P2 sheet orders Y.W. Kim before H.J. Lee; P16 sheet lists J.S. Lee, Y.W. Kim, H.J. Lee. Dataset follows the CV, except P16, whose inventors follow the USPTO Gazette (J.S. Lee, H.J. Lee, Y.W. Kim).
 // - P3: CV gives KR 10-2026-0003225; the sheet row (DP-2025-1887) has no application number yet. Sheet lists co-applicants Korea Veterans Health Service and Hanyang University.
 // - P4 (US 19/397,163): CV title says "system and method"; sheet's Korean title says method only. Filing date per sheet 2025-11-21.
 // - R5 program: CV gives only funder + grant number, so program is left empty.
@@ -294,7 +294,7 @@ export const researchFields = [
   {
     name: "Wearable Biosensing",
     href: "/research/#viscosity",
-    row: "Why model each patient’s arteries in detail, then assume the same blood viscosity for everyone?",
+    row: "Why model each patient’s arteries in detail, then assume one blood viscosity for everyone?",
   },
   {
     name: "Medical Device Engineering",
@@ -302,6 +302,19 @@ export const researchFields = [
     row: "I co-invented a device for estimating blood viscosity from wearable PPG.",
   },
 ];
+
+/**
+  The footer's one line, per page (owner request 2026-12-27): an invitation that fits the page, above the
+  same large address. It asks for a question, an experiment or a role, never for patient data. The pages,
+  their markdown twins and llms.txt read it through lib/schema.ts.
+*/
+export const invitations = {
+  home: "Have a clinical question a flow model or a wearable sensor could answer? One line is enough to start.",
+  research: "Would you test a flow model against a pressure wire, or a wearable sensor against a viscometer? Send me the experiment.",
+  cv: "I am open to postdoctoral and R&D roles. Requests for my papers are welcome.",
+  other: "Open to collaboration, positions and paper requests.",
+} as const;
+export type InvitationPage = keyof typeof invitations;
 
 export const profile: Profile = {
   name: "Hyeong Jun Lee",
@@ -839,13 +852,20 @@ export const patents: Patent[] = [
     inventors: "J.S. Lee, H.J. Lee",
   },
   {
+    // Same invention as P2 (US filing claiming the KR priority 10-2022-0030019), so it is one filing of
+    // that invention, not a separate invention. Registered as US 12,688,940 B2, Official Gazette of
+    // 2026-07-21; inventors per the Gazette: Joon Sang Lee, Hyeong Jun Lee, Young Woo Kim (the CV of
+    // 2026-11-20 still printed "pending" and two inventors; the Gazette is the record for both).
     id: "P16",
     title: "Optimization system and method of AI algorithm for prediction coronary artery lesions based on FFR",
     jurisdiction: "US",
     applicationNo: "17/820,819",
+    publicationUrl: "https://patentsgazette.uspto.gov/week29/OG/html/1548-3/US12688940-20260721.html",
+    registrationNo: "12,688,940",
+    registrationDate: "Jul. 2026",
     year: "2022",
-    status: "pending",
-    inventors: "J.S. Lee, H.J. Lee",
+    status: "registered",
+    inventors: "J.S. Lee, H.J. Lee, Y.W. Kim",
   },
 ];
 

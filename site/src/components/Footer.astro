@@ -12,17 +12,21 @@
          its sticky bar carries LinkedIn in every viewport.
   links  false drops the row; home passes it, since the identity block
          already links LinkedIn, Google Scholar and ORCID.
+  page   which invitation from content.ts `invitations` opens the footer
+         (home, research, cv; anything else gets the general line). The
+         twins print the same line through lib/schema.ts.
   Hidden in print (the CV prints as a document).
 */
-import { profile } from '@/data/content';
+import { profile, invitations, type InvitationPage } from '@/data/content';
 import { BUILD_DATE } from '@/lib/schema';
 
 export interface Props {
   omit?: string[];
   links?: boolean;
+  page?: InvitationPage;
 }
 
-const { omit = [], links: showLinks = true } = Astro.props;
+const { omit = [], links: showLinks = true, page = 'other' } = Astro.props;
 
 const host = profile.links.site.replace(/^https?:\/\//, '');
 const links = [
@@ -35,7 +39,7 @@ const links = [
 
 <footer class="footer">
   <div class="wrap footer__inner">
-    <p class="footer__line">Open to collaboration, positions and paper requests.</p>
+    <p class="footer__line">{invitations[page]}</p>
     {links[0]?.href.startsWith('mailto:') && (
       <a class="footer__mail" href={links[0].href} rel="me noopener" data-fade>{links[0].label}</a>
     )}
